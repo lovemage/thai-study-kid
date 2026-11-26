@@ -72,3 +72,16 @@ Writing modes use illustrated buttons (dotted tracing, copying from a model, ind
 Find my friend begins with all three choices covered. The question audio's playback-start event flips them in a short left-to-right sequence, then enables answering. Failed loading and unrelated hint/reward sounds never reveal answers. The answer labels are also hidden from accessibility names until the reveal. Replaying audio keeps the current question's positions stable.
 
 Each new round samples two distinct distractors and shuffles all three choices. The previous full arrangement for that letter is saved in browser progress and cannot repeat immediately. Correct answers may naturally recur in the same column when the other choices change; there is no predictable left-middle-right cycle. Tests: `node --test tests/quiz-cards.test.mjs tests/reveal.test.mjs`.
+
+## This week's words (school spelling list)
+
+The 📒 **This week's words** button (header, and the grown-ups panel) opens the words the class teacher sends home each week for the Monday spelling test. Sets live in `dist/spelling.js` (`spellingSets`; the last set is shown); the screen is `dist/spell-app.js`. Set 3: เรือ เสือ เกลือ มะเขือ บัว วัว ตัว หัว มัว พวก.
+
+Words are learned through their spelling patterns, not one by one. Each set is grouped into word families (set 3: the เ◌ือ "sandwich", the ◌ัว "hat", and ◌ัว + an ending letter, where the hat ◌ั disappears: พ + ◌ัว + ก = พวก). Four activities:
+
+1. **Find the pattern**: the vowel frame has one empty place; each letter friend makes a rhyming word, heard spelled the classroom way (รอ… เอือ… เรือ), and the family ends with all its words read together.
+2. **Build the word**: tap the pieces in writing order (เ before the letter friend). Coloured places show the pattern (letter friend green, vowel coral, ending teal, มะ lilac); look-alike decoys (◌ึ for ◌ื, ◌ั in พวก) make the pattern matter, and a wrong piece says why.
+3. **Write it**: trace a pale model on four-line paper, or look, say, hide, write and check against an overlay. The child checks; nothing is graded. Each word is written three times.
+4. **Monday test**: dictation without colours; words missed on the first try are then corrected three times each, as the teacher asks.
+
+Progress per set (`spelling` in the learning record: families found, words built and written, best/last test, days practised) is saved with the member's account (`cleanSpelling`/`mergeData` in `netlify/account-core.mjs`); the days practised are shown to the grown-up who signs the word book. Clips are `sp<set>-w-<n>` (word), `sp<set>-s-<n>` (spelled out), `sp<set>-chant-<family>`, `sp-vowel-<family>` and `sp-*` page prompts, generated into the catalog by `make-voice-catalog.cjs`. If a clip cannot play, the device's own voice reads the same text. Tests: `node --test tests/spelling.test.mjs`. **To add next week's set**, append a set to `spellingSets` (words with pieces and types, families, decoys), run `node make-voice-catalog.cjs`, bump `VERSION` in `dist/sw.js` and deploy. The words, spellings-out and meanings need a native speaker's review.

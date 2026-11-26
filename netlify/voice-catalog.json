@@ -1098,5 +1098,157 @@
   "intro-library": {
     "lang": "en",
     "text": "Here are all forty-four Thai letters. Tap a letter to explore it."
+  },
+  "sp3-w-1": {
+    "lang": "th",
+    "text": "เรือ"
+  },
+  "sp3-s-1": {
+    "lang": "th",
+    "text": "รอ... เอือ... เรือ"
+  },
+  "sp3-w-2": {
+    "lang": "th",
+    "text": "เสือ"
+  },
+  "sp3-s-2": {
+    "lang": "th",
+    "text": "สอ... เอือ... เสือ"
+  },
+  "sp3-w-3": {
+    "lang": "th",
+    "text": "เกลือ"
+  },
+  "sp3-s-3": {
+    "lang": "th",
+    "text": "กอ... ลอ... เอือ... เกลือ"
+  },
+  "sp3-w-4": {
+    "lang": "th",
+    "text": "มะเขือ"
+  },
+  "sp3-s-4": {
+    "lang": "th",
+    "text": "มอ... อะ... มะ... ขอ... เอือ... เขือ... มะเขือ"
+  },
+  "sp3-w-5": {
+    "lang": "th",
+    "text": "บัว"
+  },
+  "sp3-s-5": {
+    "lang": "th",
+    "text": "บอ... อัว... บัว"
+  },
+  "sp3-w-6": {
+    "lang": "th",
+    "text": "วัว"
+  },
+  "sp3-s-6": {
+    "lang": "th",
+    "text": "วอ... อัว... วัว"
+  },
+  "sp3-w-7": {
+    "lang": "th",
+    "text": "ตัว"
+  },
+  "sp3-s-7": {
+    "lang": "th",
+    "text": "ตอ... อัว... ตัว"
+  },
+  "sp3-w-8": {
+    "lang": "th",
+    "text": "หัว"
+  },
+  "sp3-s-8": {
+    "lang": "th",
+    "text": "หอ... อัว... หัว"
+  },
+  "sp3-w-9": {
+    "lang": "th",
+    "text": "มัว"
+  },
+  "sp3-s-9": {
+    "lang": "th",
+    "text": "มอ... อัว... มัว"
+  },
+  "sp3-w-10": {
+    "lang": "th",
+    "text": "พวก"
+  },
+  "sp3-s-10": {
+    "lang": "th",
+    "text": "พอ... อัว... กอ... พวก"
+  },
+  "sp3-chant-uea": {
+    "lang": "th",
+    "text": "เรือ... เสือ... เกลือ... มะเขือ"
+  },
+  "sp3-chant-ua": {
+    "lang": "th",
+    "text": "บัว... วัว... ตัว... หัว... มัว"
+  },
+  "sp3-chant-uak": {
+    "lang": "th",
+    "text": "พวก... บวก"
+  },
+  "sp3-b-uak-2": {
+    "lang": "th",
+    "text": "บวก"
+  },
+  "sp3-bs-uak-2": {
+    "lang": "th",
+    "text": "บอ... อัว... กอ... บวก"
+  },
+  "sp-vowel-uea": {
+    "lang": "th",
+    "text": "สระเอือ... เอือ"
+  },
+  "sp-vowel-ua": {
+    "lang": "th",
+    "text": "สระอัว... อัว"
+  },
+  "sp-vowel-uak": {
+    "lang": "th",
+    "text": "สระอัว... ลดรูป"
+  },
+  "sp-intro": {
+    "lang": "en",
+    "text": "These are your words from school this week! They are not ten different puzzles. They are three little patterns. Let us find them first!"
+  },
+  "sp-fam-uea": {
+    "lang": "en",
+    "text": "Look at this vowel. One part goes in front, and the other part goes on top and behind, like a sandwich. Tap a letter friend to put it in the middle!"
+  },
+  "sp-fam-ua": {
+    "lang": "en",
+    "text": "Here is the little hat vowel. The letter friend wears the hat on top, and the ring letter follows behind. Tap a letter friend to make a word!"
+  },
+  "sp-fam-uak": {
+    "lang": "en",
+    "text": "Here is a magic trick! When a letter comes at the end, the little hat flies away. Tap a letter friend and watch!"
+  },
+  "sp-rhyme": {
+    "lang": "en",
+    "text": "You found them all! They sound the same at the end. Say them with me!"
+  },
+  "sp-build": {
+    "lang": "en",
+    "text": "Listen to the word. Then tap the pieces in writing order to build it. The coloured places show the pattern."
+  },
+  "sp-write": {
+    "lang": "en",
+    "text": "Look at the word and say it. Trace it first. Then hide it, write it from memory, and check!"
+  },
+  "sp-test": {
+    "lang": "en",
+    "text": "This is just like the Monday test. Listen to each word, then build it. Try your best, and take your time!"
+  },
+  "sp-fix": {
+    "lang": "en",
+    "text": "Let us fix the tricky words. Build each one three times, just like at school."
+  },
+  "sp-ready": {
+    "lang": "en",
+    "text": "Amazing spelling! You are ready for Monday!"
   }
 }

@@ -1,0 +1,47 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import vm from 'node:vm';
+import fs from 'node:fs';
+import {cleanData,mergeData} from '../netlify/account-core.mjs';
+const catalog=JSON.parse(fs.readFileSync('netlify/voice-catalog.json','utf8'));
+// The word sets with the chapter screen logic; the DOM is not needed for the data and the building step.
+function load(){const ctx={document:{},globalThis:{},state:{screen:'home',lang:'en'},spellingDone:{},persist(){},shuffle:a=>a};vm.createContext(ctx);
+ vm.runInContext(fs.readFileSync('dist/spelling.js','utf8')+fs.readFileSync('dist/spell-app.js','utf8')+';globalThis.S=spellingSets;globalThis.api={spellPieces,spellTry,spellTiles,spellFamilyOf,spellWhy,currentSpelling,spellRound}',ctx);
+ ctx.t=(en)=>en;return {S:ctx.globalThis.S,...ctx.globalThis.api,ctx}}
+test('set 3 has the ten words from the teacher, each built from its pieces in writing order',()=>{
+ const {S,spellPieces}=load(),set=S.find(s=>s.id===3);
+ assert.deepEqual([...set.words.map(w=>w.th)],['เรือ','เสือ','เกลือ','มะเขือ','บัว','วัว','ตัว','หัว','มัว','พวก']);
+ for(const w of set.words){assert.equal(spellPieces(w).map(p=>p.ch).join(''),w.th,w.th);assert.equal(w.types.length,spellPieces(w).length,w.th);assert.match(w.types,/c/,w.th+' has a letter friend')}
+});
+test('every word belongs to exactly one pattern, and each family frame makes its words',()=>{
+ const {S}=load(),set=S[S.length-1];
+ set.words.forEach((w,i)=>assert.equal(set.families.filter(f=>f.members.some(m=>m.word===i+1)).length,1,w.th));
+ for(const f of set.families)for(const m of f.members){const made=f.frame.map(([ch],i)=>ch===''?m.tile:i===f.drop?'':ch).join(''),w=m.bonus||set.words[m.word-1];assert.equal((m.front||'')+made,w.th,f.key+' makes '+w.th)}
+});
+test('every sound the chapter plays is a fixed clip in the voice catalog',()=>{
+ const {S}=load();
+ for(const set of S){set.words.forEach((w,i)=>{assert.equal(catalog[`sp${set.id}-w-${i+1}`]?.text,w.th);assert.ok(catalog[`sp${set.id}-s-${i+1}`].text.endsWith(w.th),'spelled out, then the whole word')});
+  for(const f of set.families){assert.ok(catalog[`sp${set.id}-chant-${f.key}`],f.key);assert.ok(catalog[`sp-vowel-${f.key}`],f.key);assert.ok(catalog[`sp-fam-${f.key}`],f.key)}}
+ for(const id of ['sp-intro','sp-rhyme','sp-build','sp-write','sp-test','sp-fix','sp-ready'])assert.equal(catalog[id]?.lang,'en',id);
+ const src=fs.readFileSync('dist/spell-app.js','utf8');for(const m of src.matchAll(/'(sp-[a-z]+)'/g))assert.ok(catalog[m[1]],m[1]);
+});
+test('building: only the next piece in writing order fits; เ comes before the letter friend',()=>{
+ const {spellTry,spellTiles,ctx}=load(),r=spellTiles('build',1),k=ch=>r.tiles.findIndex(x=>x.ch===ch&&!x.used);
+ assert.equal(spellTry(r,k('ร')),'wrong');assert.equal(r.placed,0);ctx.r=r;
+ assert.match(vm.runInContext(`spellWhy(r,${k('ร')})`,ctx),/เ is written first/);
+ assert.equal(spellTry(r,k('เ')),'ok');assert.equal(spellTry(r,k('ร')),'ok');assert.equal(spellTry(r,k('ื')),'ok');assert.equal(spellTry(r,k('อ')),'done');
+ assert.equal(spellTry(r,0),'used','a finished word takes no more pieces');
+});
+test('พวก offers the hat ◌ั as a decoy and explains that it flies away; the test adds a third decoy where it can',()=>{
+ const {spellTry,spellTiles,ctx}=load(),r=spellTiles('build',10);assert.ok(r.tiles.some(x=>x.ch==='ั'));
+ spellTry(r,r.tiles.findIndex(x=>x.ch==='พ'));ctx.r=r;const hat=r.tiles.findIndex(x=>x.ch==='ั');assert.equal(spellTry(r,hat),'wrong');assert.match(vm.runInContext(`spellWhy(r,${hat})`,ctx),/flies away/);
+ assert.equal(spellTiles('test',1).tiles.length,4+3);assert.equal(spellTiles('build',1).tiles.length,4+2);
+ const v=spellTiles('build',6);assert.equal(v.tiles.filter(x=>x.ch==='ว').length,2,'วัว needs both ว tiles');
+});
+test('school-word progress is cleaned and only grows when two devices meet',()=>{
+ const clean=cleanData({spelling:{3:{f:['uea','uea','<b>'],b:[1,2,2,99,'x'],w:[3],best:7,last:5,days:['2026-11-26','nope'],evil:1},abc:{b:[1]},0:{b:[1]}}});
+ assert.deepEqual(clean.spelling,{3:{b:[1,2],w:[3],f:['uea'],days:['2026-11-26'],best:7,last:5}});
+ assert.equal(cleanData({}).spelling,undefined,'records without school words stay as they were');
+ const merged=mergeData({spelling:{3:{b:[1,2],best:8,days:['2026-11-25']}}},{spelling:{3:{b:[3],best:6,last:6,days:['2026-11-26']},4:{f:['ua']}}});
+ assert.deepEqual(merged.spelling,{3:{b:[1,2,3],best:8,last:6,days:['2026-11-25','2026-11-26']},4:{f:['ua']}});
+});

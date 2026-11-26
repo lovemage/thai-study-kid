@@ -75,11 +75,34 @@ export function cleanData(input){
   const q=d.quizOrders?.[n];if(Array.isArray(q)&&q.length<=3&&q.every(x=>Number.isInteger(x)&&x>=1&&x<=LETTERS))out.quizOrders[n]=q.slice();
  }
  if(Array.isArray(d.revived))out.revived=[...new Set(d.revived.filter(x=>typeof x==='string'&&x.length<=40))].slice(0,CHAPTERS);
+ const spelling=cleanSpelling(d.spelling);if(Object.keys(spelling).length)out.spelling=spelling;
+ return out;
+}
+// This week's school words, per word set: f families found, b words built, w words written, best/last practice test, days practised.
+const SPELL_WORDS=20,SPELL_SETS=60;
+const uniq=a=>[...new Set(a)];
+export function cleanSpelling(input){
+ const out={};if(!input||typeof input!=='object')return out;
+ for(const set of Object.keys(input).filter(k=>/^[1-9]\d{0,2}$/.test(k)).slice(0,SPELL_SETS)){
+  const r=input[set];if(!r||typeof r!=='object')continue;const c={};
+  for(const k of ['b','w'])if(Array.isArray(r[k]))c[k]=uniq(r[k].filter(x=>Number.isInteger(x)&&x>=1&&x<=SPELL_WORDS));
+  if(Array.isArray(r.f))c.f=uniq(r.f.filter(x=>typeof x==='string'&&/^[a-z]{1,12}$/.test(x))).slice(0,10);
+  if(Array.isArray(r.days))c.days=uniq(r.days.filter(x=>typeof x==='string'&&/^\d{4}-\d\d-\d\d$/.test(x))).sort().slice(-30);
+  for(const k of ['best','last'])if(Number.isInteger(r[k])&&r[k]>=0&&r[k]<=SPELL_WORDS)c[k]=r[k];
+  if(Object.keys(c).length)out[set]=c;
+ }
+ return out;
+}
+function mergeSpelling(a={},b={}){
+ const out={...a};
+ for(const [set,r] of Object.entries(b)){const o=out[set]||{},m={...o,...r};
+  for(const k of ['b','w','f','days'])if(o[k]||r[k])m[k]=uniq([...(o[k]||[]),...(r[k]||[])]);
+  if(o.best!==undefined||r.best!==undefined)m.best=Math.max(o.best??0,r.best??0);out[set]=m}
  return out;
 }
 // Progress only grows when two devices meet: a step finished anywhere stays finished. The newest write wins for everything else.
 export function mergeData(stored,incoming){
  const a=cleanData(stored),b=cleanData(incoming),progress={...a.progress};
  for(const [n,flags] of Object.entries(b.progress))progress[n]={...progress[n],...flags};
- return cleanData({...a,...b,progress,revived:[...a.revived,...b.revived]});
+ return cleanData({...a,...b,progress,revived:[...a.revived,...b.revived],spelling:mergeSpelling(a.spelling,b.spelling)});
 }
