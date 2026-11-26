@@ -27,7 +27,7 @@ function sayCaption(id){let m;
  if(/^sp\d+-(s|bs)-/.test(id)){const w=sayWordOf(x=>x.say===c.text),groups=w?.hl?.split(' ')||[];return {kind:['Spelling out','拼讀'],parts:said.map((th,k)=>({th,label:w&&groups[k]?sayPartKind(w,groups[k]):null}))}}
  return null}
 function sayBox(){let box=document.getElementById('say-caption');if(!box){box=document.createElement('div');box.id='say-caption';box.setAttribute('aria-hidden','true');document.body.append(box)}return box}
-function sayShowCaption(id){const cap=sayCaption(id);if(!cap||document.querySelector('.answers'))return;clearTimeout(sayHide);const box=sayBox();
+function sayShowCaption(id){const cap=sayCaption(id);if(!cap||document.querySelector('.answers,[data-no-caption]')){document.getElementById('say-caption')?.classList.remove('show');return}clearTimeout(sayHide);const box=sayBox();
  box.innerHTML=`<span class="cap-kind">${sayT(cap.kind)}</span>${cap.parts.map((p,k)=>`${k?'<span class="cap-arrow">→</span>':''}<span class="cap-part" data-k="${k}"><b lang="th">${p.th}</b>${p.label?`<small>${sayT(p.label)}</small>`:''}</span>`).join('')}`;
  box.classList.add('show')}
 function sayCaptionPart(k){const box=document.getElementById('say-caption');if(!box)return;box.querySelectorAll('.cap-part').forEach(el=>{const i=+el.dataset.k;el.classList.toggle('now',i===k);el.classList.toggle('done',i<k)})}

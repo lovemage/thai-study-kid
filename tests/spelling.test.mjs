@@ -6,7 +6,7 @@ import {cleanData,mergeData} from '../netlify/account-core.mjs';
 const catalog=JSON.parse(fs.readFileSync('netlify/voice-catalog.json','utf8'));
 // The word sets with the chapter screen logic; the DOM is not needed for the data and the building step.
 function load(){const ctx={document:{},globalThis:{},state:{screen:'home',lang:'en'},spellingDone:{},persist(){},shuffle:a=>a};vm.createContext(ctx);
- vm.runInContext(fs.readFileSync('dist/spelling.js','utf8')+fs.readFileSync('dist/spell-app.js','utf8')+';globalThis.S=spellingSets;globalThis.api={spellPieces,spellTry,spellTiles,spellFamilyOf,spellWhy,currentSpelling,spellRound}',ctx);
+ vm.runInContext(fs.readFileSync('dist/spelling.js','utf8')+fs.readFileSync('dist/spell-app.js','utf8')+';globalThis.S=spellingSets;globalThis.api={spellPieces,spellTry,spellTiles,spellFamilyOf,spellWhy,currentSpelling,spellRound,spellCatchRound,spellCatchPick,spellTestPut,spellTestUndo,spellTestCheck,spellStars}',ctx);
  ctx.t=(en)=>en;return {S:ctx.globalThis.S,...ctx.globalThis.api,ctx}}
 test('set 3 has the ten words from the teacher, each built from its pieces in writing order',()=>{
  const {S,spellPieces}=load(),set=S.find(s=>s.id===3);
@@ -76,4 +76,37 @@ test('the caption names each spoken part, so a word, its spelling-out and a vowe
  assert.deepEqual(cap('sp3-w-9'),{kind:'Word',parts:['มัว (blurry, foggy)']});
  assert.deepEqual(cap('letter-1'),{kind:'Letter name',parts:['กอ (the letter)','ไก่ (chicken)']});
  assert.equal(cap('sp-intro'),null,'English prompts have no caption');
+});
+test('sound catch offers same-family distractors and re-queues missed words for mastery',()=>{
+ const {spellCatchRound,spellCatchPick}=load(),c=spellCatchRound(false);
+ assert.equal(c.n,1);assert.equal(c.choices.length,4);assert.ok(c.choices.includes(1));
+ // Word 1 (เรือ, uea family) includes at least two look-alike uea words among its choices.
+ assert.ok(c.choices.filter(id=>[1,2,3,4].includes(id)).length>=3);
+ const wrongId=c.choices.find(id=>id!==1);
+ assert.equal(spellCatchPick(c,wrongId),'wrong');assert.ok(c.deck.slice(1).includes(1),'missed word comes back later');
+ assert.equal(spellCatchPick(c,1),'recovered');assert.equal(spellCatchPick(c,1),'used');
+});
+test('Monday blank dictation lets a child arrange tiles without length hints, backspace, and grade on submit',()=>{
+ const {spellTiles,spellTestPut,spellTestUndo,spellTestCheck}=load(),r=spellTiles('test',1);r.missed=[];
+ const idx=ch=>r.tiles.findIndex((t,i)=>t.ch===ch&&!t.used);
+ // Accidental wrong order (ร before เ) can be undone before submitting, just like erasing on paper.
+ spellTestPut(r,idx('ร'));assert.equal(r.draft.length,1);spellTestUndo(r);assert.equal(r.draft.length,0);
+ for(const ch of ['เ','ร','ื','อ'])assert.equal(spellTestPut(r,idx(ch)),'ok');
+ assert.equal(spellTestCheck(r),'right');assert.deepEqual(r.missed,[]);
+ // Submitting พัวก with the decoy hat ◌ั fails and records word 10 for 3x correction.
+ const r2=spellTiles('test',10);r2.missed=[];
+ for(const ch of ['พ','ั','ว','ก']){const k=r2.tiles.findIndex(t=>t.ch===ch&&!t.used);if(k>=0)spellTestPut(r2,k)}
+ assert.equal(spellTestCheck(r2),'wrong');assert.deepEqual(r2.missed,[10]);
+});
+test('say-sync hides the top caption whenever data-no-caption is present so blind tests never leak answers',()=>{
+ let hasNoCaption=true;
+ const box={classList:{removed:false,add(){},remove(){this.removed=true}}};
+ const ctx={fetch:()=>Promise.resolve({ok:false}),document:{addEventListener(){},getElementById:()=>box,querySelector:sel=>sel.includes('data-no-caption')&&hasNoCaption?{}:null},globalThis:{}};
+ vm.createContext(ctx);vm.runInContext(['data.js','vocab.js','spelling.js','say-sync.js'].map(f=>fs.readFileSync('dist/'+f,'utf8')).join('\n')+';sayShowCaption("sp3-w-1")',ctx);
+ assert.equal(box.classList.removed,true,'caption stays hidden during blind dictation');
+});
+test('caught words and tricky monsters sync cleanly across devices',()=>{
+ const merged=mergeData({spelling:{3:{c:[1,2],m:[4,10]}}},{spelling:{3:{c:[3],b:[4],m:[10]}}});
+ assert.deepEqual(merged.spelling[3].c,[1,2,3]);
+ assert.deepEqual(merged.spelling[3].m,[10],'newest tricky list wins when monsters are tamed');
 });

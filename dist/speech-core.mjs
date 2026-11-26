@@ -3,8 +3,8 @@ export const normalizeThai = text => text.normalize('NFC').replace(/[\s\p{P}\p{S
 export function assessTranscript(text, target) {
   const value = normalizeThai(text || '');
   if (!value || !/[\u0E01-\u0E5B]/u.test(value)) return 'unclear';
-  return [target.word, target.char + 'อ' + target.word, target.char + target.word]
-    .map(normalizeThai).some(v => [1, 2, 3].some(n => value === v.repeat(n))) ? 'match' : 'retry';
+  const forms = [target.word, target.char ? target.char + 'อ' + target.word : '', target.char ? target.char + target.word : ''].filter(Boolean);
+  return forms.map(normalizeThai).some(v => [1, 2, 3].some(n => value === v.repeat(n))) ? 'match' : 'retry';
 }
 export function resample(channels, rate) {
   const n = Math.min(channels[0].length, Math.floor(rate * 6.5));

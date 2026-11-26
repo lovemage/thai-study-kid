@@ -12,11 +12,12 @@ window.SpeechPractice=(()=>{
  const useDictation=()=>!!Recognition&&!dictationOff;
  const text=message=>{const el=document.querySelector('#speech-message');if(el)el.textContent=message};
  const heardText=message=>{const el=document.querySelector('#speech-heard');if(el)el.textContent=message};
- const idleMessage=()=>useDictation()?tr('Tap the microphone. Say the picture word!','點麥克風，說說圖片的泰語名字！'):tr('Tap the microphone, say the word, then listen and compare!','點麥克風說一說，再聽聽看和老師比一比！');
+ const idleMessage=()=>target?.clip?(useDictation()?tr('Tap the mic and say this Thai word out loud!','點麥克風，大聲念一次這個泰文字！'):tr('Tap the mic, say the word, then compare with the teacher!','點麥克風念念看，再和老師比一比！')):useDictation()?tr('Tap the microphone. Say the picture word!','點麥克風，說說圖片的泰語名字！'):tr('Tap the microphone, say the word, then listen and compare!','點麥克風說一說，再聽聽看和老師比一比！');
+ function replayTarget(current){TeacherVoice.play(current.clip||`word-${current.id}`,current.clip?null:`assets/letter-${current.id}.mp3`)}
  function paint(next,message){
   phase=next;const panel=document.querySelector('.speech-practice'),button=document.querySelector('#speak');
   if(panel)panel.dataset.phase=next;
-  if(button){button.disabled=next==='thinking'||next==='permission'||next==='playback';button.setAttribute('aria-label',next==='recording'?tr('Stop','停止'):tr('Say the picture word','說出圖片的泰語詞彙'));button.innerHTML=next==='recording'?'<span class="record-stop" aria-hidden="true"></span>':next==='match'?'<span aria-hidden="true">★</span>':mic}
+  if(button){button.disabled=next==='thinking'||next==='permission'||next==='playback';button.setAttribute('aria-label',next==='recording'?tr('Stop','停止'):tr('Say the word','開口念泰語單字'));button.innerHTML=next==='recording'?'<span class="record-stop" aria-hidden="true"></span>':next==='match'?'<span aria-hidden="true">★</span>':mic}
   const cancelButton=document.querySelector('#speech-cancel');if(cancelButton)cancelButton.hidden=!['thinking','recording','permission','playback'].includes(next);
   text(message);
  }
@@ -29,11 +30,12 @@ window.SpeechPractice=(()=>{
  }
  function cancel(){ticket++;stopAll();paint('idle',idleMessage())}
  function countdown(id,word){let seconds=LIMIT/1000;const label=()=>tr(`Say ${word} · ${seconds}`,`說說看 ${word}・${seconds}`);paint('recording',label());timer=setInterval(()=>{if(id!==ticket)return clearInterval(timer);seconds=Math.max(0,seconds-1);text(label())},1000)}
- function mount(letter){
-  target=letter;const anchor=document.querySelector('.learn-area');if(!anchor)return;
-  const panel=document.createElement('section');panel.className='speech-practice';panel.dataset.phase='idle';
+ function mount(letter,host){
+  cancel();target=letter;const anchor=host||document.querySelector('.learn-area');if(!anchor)return;
+  const panel=document.createElement('section');panel.className='speech-practice'+(letter.compact?' speech-compact':'');panel.dataset.phase='idle';
   panel.innerHTML=`<button id="speak" class="speak-button" aria-label="${tr('Say the picture word','說出圖片的泰語詞彙')}">${mic}</button><div class="speech-copy"><strong>${tr('Your turn!','換你說！')} <span lang="th">${letter.word}</span></strong><p id="speech-message" role="status">${idleMessage()}</p><small id="speech-heard"></small><div class="voice-ripples" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></div><button id="speech-cancel" hidden class="speech-cancel">${tr('Cancel','取消')}</button>`;
-  anchor.after(panel);panel.querySelector('#speak').onclick=record;panel.querySelector('#speech-cancel').onclick=cancel;phase='idle';
+  if(host){host.innerHTML='';host.append(panel)}else anchor.after(panel);
+  panel.querySelector('#speak').onclick=record;panel.querySelector('#speech-cancel').onclick=cancel;phase='idle';
  }
  function record(){
   // A second tap while listening means "I'm done".
@@ -67,7 +69,7 @@ window.SpeechPractice=(()=>{
   const {assessTranscript}=await utils();if(id!==ticket)return;
   // Dictation offers several guesses; the child gets the benefit of the doubt if any of them is the word.
   if(heard.some(t=>assessTranscript(t,current)==='match')){paint('match',tr('I heard our word! Lovely!','我聽到了！說得真好！'));TeacherVoice.effect('yay');heardText('')}
-  else{paint('retry',tr('Good try! Listen once more, then tap and try again.','很棒的嘗試！再聽一次，點麥克風再試試。'));heardText(tr('I heard: ','我聽到：')+heard[0].slice(0,60));TeacherVoice.play(`word-${current.id}`,`assets/letter-${current.id}.mp3`)}
+  else{paint('retry',tr('Good try! Listen once more, then tap and try again.','很棒的嘗試！再聽一次，點麥克風再試試。'));heardText(tr('I heard: ','我聽到：')+heard[0].slice(0,60));replayTarget(current)}
  }
  async function compare(id,current){
   // iPad Safari only plays sound unlocked by a tap, so the speaker for the child's own voice is opened now, inside the tap.
@@ -83,7 +85,7 @@ window.SpeechPractice=(()=>{
     stream?.getTracks().forEach(t=>t.stop());stream=null;recorder=null;clearInterval(timer);clearTimeout(deadline);if(id!==ticket){speaker?.close().catch(()=>{});return}
     const blob=new Blob(parts,{type:rec.mimeType||mime||'audio/mp4'});
     if(!blob.size)return paint('retry',tr('I could not hear that. Tap to try again.','剛才沒有錄到，點一下再試。'));
-    const teacher=()=>{speaker?.close().catch(()=>{});if(id!==ticket)return;if(playback){URL.revokeObjectURL(playback.src);playback=null}paint('match',tr('Now the teacher. Do you sound alike?','換老師說，像不像呢？'));TeacherVoice.play(`word-${current.id}`,`assets/letter-${current.id}.mp3`)};
+    const teacher=()=>{speaker?.close().catch(()=>{});if(id!==ticket)return;if(playback){URL.revokeObjectURL(playback.src);playback=null}paint('match',tr('Now the teacher. Do you sound alike?','換老師說，像不像呢？'));replayTarget(current)};
     paint('playback',tr('Here is your voice!','這是你的聲音！'));
     blob.arrayBuffer().then(data=>speaker.decodeAudioData(data)).then(buffer=>{if(id!==ticket)return;const source=speaker.createBufferSource();source.buffer=buffer;source.connect(speaker.destination);source.onended=teacher;source.start()})
      .catch(()=>{if(id!==ticket)return;playback=new Audio(URL.createObjectURL(blob));playback.onended=teacher;playback.play().catch(teacher)});
