@@ -19,7 +19,7 @@ window.TeacherVoice=(()=>{
  function progressOf(job){const waited=(performance.now()-job.started)/1000;let p=.65*(1-Math.exp(-waited/4));if(job.total)p=Math.max(p,.65+.33*Math.min(1,job.loaded/job.total));else if(job.loaded)p=Math.max(p,.8);return Math.min(.98,p)}
  function mark(button,mode){document.querySelectorAll('.is-loading,.is-playing').forEach(b=>{b.classList.remove('is-loading','is-playing');b.removeAttribute('aria-busy');b.style.removeProperty('--p')});if(button&&mode){button.classList.add('is-'+mode);if(mode==='loading'){button.setAttribute('aria-busy','true');button.style.setProperty('--p','0')}}}
  async function decode(job){const data=await job.promise;return await context.decodeAudioData(data.slice(0))}
- const announce=(id,phase)=>document.dispatchEvent(new CustomEvent('teacher-voice-state',{detail:{id,phase}}));
+ const announce=(id,phase,more)=>document.dispatchEvent(new CustomEvent('teacher-voice-state',{detail:{id,phase,...more}}));
  function stop(){const previous=busyId||playingId;generation++;clearTimeout(gapTimer);busyId=playingId=null;if(previous)announce(previous,'idle');try{source?.stop()}catch{}source=null;mark(null)}
  async function status(){return {configured:true,builtIn:true}}
  function prefetch(id){if(buffers.has(id))return;download(clipURL(id),20000,true).promise.catch(()=>{})}
@@ -45,7 +45,9 @@ window.TeacherVoice=(()=>{
   if(ticket!==generation)return false;
   busyId=null;playingId=id;
   const say=left=>{source=context.createBufferSource();source.buffer=buffer;source.connect(context.destination);
-   source.onended=()=>{if(ticket!==generation)return;if(left>1)gapTimer=setTimeout(()=>{if(ticket===generation)say(left-1)},650);else{playingId=null;mark(null);announce(id,'ended');onEnd?.()}};source.start()};
+   source.onended=()=>{if(ticket!==generation)return;if(left>1)gapTimer=setTimeout(()=>{if(ticket===generation)say(left-1)},650);else{playingId=null;mark(null);announce(id,'ended');onEnd?.()}};source.start();
+   // 'reading' marks the start of each reading, with its length, so the screen can light up what is being said (say-sync.js).
+   announce(id,'reading',{duration:buffer.duration})};
   say(times);mark(button,'playing');announce(id,'playing');
   if(backup)toast(tr('Playing the original Thai recording.','播放泰語原聲錄音。'));return true;
  }

@@ -56,3 +56,12 @@ test('on GitHub Pages the app opens as a guest on the map; elsewhere sign-in sta
  assert.deepEqual({...run('lovemage.github.io')},{screen:'home',guest:true,header:''});
  assert.deepEqual({...run('thai-sprout-learning.netlify.app')},{screen:'login',guest:false,header:''});
 });
+test('spelling-out lights its pieces: one group per spoken part, the last part lights the whole word, and every part has a start time',()=>{
+ const {S,spellPieces}=load(),timings=JSON.parse(fs.readFileSync('dist/assets/voice/timings.json','utf8'));
+ for(const set of S){const words=[...set.words.map((w,i)=>[w,`sp${set.id}-s-${i+1}`]),...set.families.flatMap(f=>f.members.map((m,k)=>m.bonus&&[m.bonus,`sp${set.id}-bs-${f.key}-${k+1}`]).filter(Boolean))];
+  for(const [w,clip] of words){const said=w.say.split('...').length,groups=w.hl.split(' ');
+   assert.equal(groups.length,said,w.th);assert.equal(groups.at(-1),'*',w.th);
+   for(const g of groups.slice(0,-1))for(const d of g)assert.ok(+d<spellPieces(w).length,w.th+' piece '+d);
+   assert.equal(timings[clip]?.length,said,clip);assert.ok(timings[clip].every((t,i,a)=>!i||t>a[i-1]),clip+' starts in order')}}
+ for(let i=1;i<=44;i++)assert.equal(timings[`letter-${i}`]?.length,2,`letter-${i}: name, then picture word`);
+});
