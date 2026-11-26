@@ -5,7 +5,7 @@
 import fs from 'node:fs';
 import {spawnSync} from 'node:child_process';
 const catalog=JSON.parse(fs.readFileSync('netlify/voice-catalog.json','utf8'));
-const wanted=/^(letter|word)-\d+$|^sp\d+-(s|bs|chant)-/;
+const wanted=/^(letter|word)-\d+$|^sp\d+-(s|bs|chant)-|^sp-vowel-/;
 const parts=text=>text.split(/\.\.\.|,|\s+/).map(x=>x.trim()).filter(Boolean).length;
 // ffmpeg prints the silence report on stderr.
 const report=file=>spawnSync('ffmpeg',['-hide_banner','-i',file,'-af','silencedetect=noise=-38dB:d=0.12','-f','null','-'],{encoding:'utf8'}).stderr||'';

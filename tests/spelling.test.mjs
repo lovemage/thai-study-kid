@@ -65,3 +65,15 @@ test('spelling-out lights its pieces: one group per spoken part, the last part l
    assert.equal(timings[clip]?.length,said,clip);assert.ok(timings[clip].every((t,i,a)=>!i||t>a[i-1]),clip+' starts in order')}}
  for(let i=1;i<=44;i++)assert.equal(timings[`letter-${i}`]?.length,2,`letter-${i}: name, then picture word`);
 });
+test('the caption names each spoken part, so a word, its spelling-out and a vowel can be told apart',()=>{
+ const ctx={fetch:()=>Promise.resolve({ok:false}),document:{addEventListener(){}},globalThis:{}};vm.createContext(ctx);
+ vm.runInContext(['data.js','vocab.js','spelling.js','say-sync.js'].map(f=>fs.readFileSync('dist/'+f,'utf8')).join('\n')+';globalThis.cap=id=>{const c=sayCaption(id);return c&&{kind:c.kind[0],parts:c.parts.map(p=>p.th+(p.label?" ("+p.label[0]+")":""))}}',ctx);
+ const cap=id=>JSON.parse(JSON.stringify(ctx.globalThis.cap(id)));
+ assert.deepEqual(cap('sp3-s-1'),{kind:'Spelling out',parts:['รอ (letter)','เอือ (vowel)','เรือ (whole word)']});
+ assert.deepEqual(cap('sp3-s-4').parts,['มอ (letter)','อะ (vowel)','มะ (put together)','ขอ (letter)','เอือ (vowel)','เขือ (put together)','มะเขือ (whole word)']);
+ assert.deepEqual(cap('sp3-s-10').parts,['พอ (letter)','อัว (vowel)','กอ (ending letter)','พวก (whole word)']);
+ assert.deepEqual(cap('sp-vowel-ua'),{kind:'Vowel',parts:['สระอัว (vowel name)','อัว (vowel sound)']});
+ assert.deepEqual(cap('sp3-w-9'),{kind:'Word',parts:['มัว (blurry, foggy)']});
+ assert.deepEqual(cap('letter-1'),{kind:'Letter name',parts:['กอ (the letter)','ไก่ (chicken)']});
+ assert.equal(cap('sp-intro'),null,'English prompts have no caption');
+});
