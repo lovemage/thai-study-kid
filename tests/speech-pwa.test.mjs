@@ -20,7 +20,7 @@ test('resampling caps recording length and silence never enters recognition',()=
 });
 test('all required PWA assets exist and model files are opt-in rather than precached',()=>{
  const manifest=JSON.parse(fs.readFileSync('dist/manifest.webmanifest'));
- assert.equal(manifest.display,'standalone');assert.equal(manifest.start_url,'/?source=pwa');
+ assert.equal(manifest.display,'standalone');assert.equal(manifest.start_url,'./?source=pwa','relative, so the app also installs from a sub-folder (GitHub Pages)');
  for(const icon of manifest.icons)assert(fs.existsSync('dist/'+icon.src));
  const ctx={self:{addEventListener(){}},URL};vm.createContext(ctx);
  vm.runInContext(fs.readFileSync('dist/sw.js','utf8')+';globalThis.shell=SHELL;',ctx);

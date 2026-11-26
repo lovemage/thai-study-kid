@@ -2,15 +2,17 @@
 
 An iPad-friendly Thai consonant introduction for ages 6–8. Eleven island chapters teach all 44 consonants in the ก→ฮ order used in Thai classrooms, four letters per island; the parent explorer also opens any letter directly. The home screen is an adventure map: each chapter is an island that starts grey and withered and comes alive with an animation once its four letters are done; the next island unlocks after the previous one. Each lesson follows Listen → Write → Play with large buttons, English or Traditional Chinese hints, animated vocabulary and finger/Pencil practice.
 
-## OpenRouter teacher voice
+## Teacher voice (built-in files)
 
-Netlify Function `/api/voice` calls OpenRouter's speech endpoint using `google/gemini-3.8-flash-tts`, voice `Sulafat`. The teacher uses warm, relaxed delivery in Thai and English. This is AI-generated speech. Only the 270 fixed lesson scripts can be requested (regenerate `netlify/voice-catalog.json` with `node make-voice-catalog.cjs` after changing `dist/data.js` or `dist/vocab.js`); no child recording, microphone, arbitrary text input or child data is sent.
+The teacher voice is AI speech (`google/gemini-3.8-flash-tts`, voice `Sulafat`, through OpenRouter), made ahead of time for the fixed lesson scripts in `netlify/voice-catalog.json` and shipped as `dist/assets/voice/<clip>.mp3` (mono 64 kb/s). The app plays these files (`clipURL` in `dist/voice.js`), so no voice server or API key is needed at run time, on any host, and nothing is sent to a speech service. The service worker keeps each clip once heard, for offline use.
 
-Set `OPENROUTER_API_KEY` in the Netlify project environment variables. On the free plan, keep the default **all scopes / all contexts**; choosing individual scopes requires Pro. Do not put keys in dist, netlify.toml, Git or client JavaScript. Redeploy after changing variables. No paid Netlify upgrade is needed for the default setting. OpenRouter generation uses the account's credits.
-
-Generated WAV files are cached in Netlify Blobs and at the CDN. The function accepts fixed clip IDs only, limits requests and enforces allowed browser origins. Cache hits avoid further generation. In-flight duplicate generation is coalesced within a function instance. Simultaneous cold requests across separate instances can still duplicate generation. Original NIU Thai letter-name recordings are the fallback if the API is unavailable; English hints remain readable. A failed word-only request falls back to the full letter-name recording.
+After changing `dist/data.js`, `dist/vocab.js` or `dist/spelling.js`: run `node make-voice-catalog.cjs`, then `node tools/build-voice-files.mjs` (needs ffmpeg). It keeps existing files, downloads clips the Netlify site already generated, and generates new ones with `OPENROUTER_API_KEY` (from the environment or `C:\Users\admin\Documents\.env`; this uses OpenRouter credits). Delete a file to rebuild it. Original NIU Thai letter-name recordings remain the fallback for letter names; school-word clips fall back to the device's own voice. The Netlify Function `/api/voice` still exists but the app no longer calls it.
 
 ## Run and deploy
+
+**GitHub Pages (main public copy):** every push to `main` publishes `dist/` to https://lovemage.github.io/thai-study-kid/ (`.github/workflows/pages.yml`). A static host has no sign-in server, so there the app opens as a guest straight to the island map, and progress stays in that browser (`staticHost` in `dist/app.js`; preview locally with `?static` on localhost). Paths in the manifest, service worker and legal pages are relative so the site works in the `/thai-study-kid/` sub-folder.
+
+**Netlify (with member sign-in):** the instructions below.
 
 **Every release that changes any file in `dist/` must bump `VERSION` in `dist/sw.js`.** Installed copies keep serving their cached release until a new worker installs; the new one waits until every window of the app is closed, then takes over and deletes older `sprout-pwa-*` caches (progress, lesson audio and the Whisper model are kept). Deploy only from this folder.
 

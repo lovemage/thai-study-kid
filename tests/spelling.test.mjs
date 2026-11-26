@@ -45,3 +45,14 @@ test('school-word progress is cleaned and only grows when two devices meet',()=>
  const merged=mergeData({spelling:{3:{b:[1,2],best:8,days:['2026-11-25']}}},{spelling:{3:{b:[3],best:6,last:6,days:['2026-11-26']},4:{f:['ua']}}});
  assert.deepEqual(merged.spelling,{3:{b:[1,2,3],best:8,last:6,days:['2026-11-25','2026-11-26']},4:{f:['ua']}});
 });
+test('every teacher-voice clip ships as a file, so a static host needs no voice server',()=>{
+ const missing=Object.keys(catalog).filter(id=>!fs.existsSync(`dist/assets/voice/${id}.mp3`));
+ assert.deepEqual(missing,[],'run node tools/build-voice-files.mjs');
+ assert.match(fs.readFileSync('dist/voice.js','utf8'),/assets\/voice\//);
+});
+test('on GitHub Pages the app opens as a guest on the map; elsewhere sign-in stays',()=>{
+ const run=hostname=>{const ctx={location:{hostname,search:''},window:{},document:{querySelector:()=>null,querySelectorAll:()=>[],addEventListener(){}},localStorage:{getItem:()=>null,setItem(){}},matchMedia:()=>({matches:false}),setTimeout:()=>0,clearTimeout(){},TeacherVoice:{}};
+  vm.createContext(ctx);vm.runInContext(['data.js','vocab.js','islands.js','app.js'].map(f=>fs.readFileSync('dist/'+f,'utf8')).join('\n')+';globalThis.out={screen:state.screen,guest:!!member?.guest,header:accountHTML()}',ctx);return ctx.out};
+ assert.deepEqual({...run('lovemage.github.io')},{screen:'home',guest:true,header:''});
+ assert.deepEqual({...run('thai-sprout-learning.netlify.app')},{screen:'login',guest:false,header:''});
+});

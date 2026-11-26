@@ -20,7 +20,7 @@ self.addEventListener('fetch',event=>{
  if(req.mode==='navigate'){
   event.respondWith((async()=>{
    // Use this worker's complete release, keeping HTML and JS in sync. The terms and privacy pages are their own documents.
-   const cache=await caches.open(VERSION),page=/^\/(terms|privacy)(\.html)?$/.exec(url.pathname);
+   const cache=await caches.open(VERSION),page=/\/(terms|privacy)(\.html)?$/.exec(url.pathname);
    if(page)return await cache.match(`./${page[1]}.html`)||fetch(req);
    return await cache.match('./index.html')||fetch(req);
   })());return;
@@ -28,8 +28,9 @@ self.addEventListener('fetch',event=>{
  event.respondWith((async()=>{
   const cache=await caches.open(VERSION),hit=await cache.match(req,{ignoreSearch:true});if(hit)return hit;
   const response=await fetch(req);
-  // Word-card illustrations are kept once seen, so a finished letter's cards also work offline.
-  if(response.ok&&(SHELL.some(path=>new URL(path,self.location).pathname===url.pathname)||/^\/assets\/(vocab|letters|spelling)\//.test(url.pathname)))await cache.put(req,response.clone());
+  // Pictures and teacher-voice clips are kept once seen, so a finished lesson also works offline. Paths are matched at
+  // their end, so the site can live in a sub-folder (GitHub Pages: /thai-study-kid/).
+  if(response.ok&&(SHELL.some(path=>new URL(path,self.location).pathname===url.pathname)||/\/assets\/(vocab|letters|spelling|voice)\//.test(url.pathname)))await cache.put(req,response.clone());
   return response;
  })());
 });
