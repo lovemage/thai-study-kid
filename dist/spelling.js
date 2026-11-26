@@ -9,14 +9,14 @@ const spellingSets=[{
  words:[
   {th:'เรือ',en:'boat',zh:'船',emo:'⛵',img:'assets/letters/35.webp',parts:'เ ร ื อ',types:'vcvv',say:'รอ... เอือ... เรือ'},
   {th:'เสือ',en:'tiger',zh:'老虎',emo:'🐯',img:'assets/letters/40.webp',parts:'เ ส ื อ',types:'vcvv',say:'สอ... เอือ... เสือ'},
-  {th:'เกลือ',en:'salt',zh:'鹽',emo:'🧂',parts:'เ ก ล ื อ',types:'vccvv',say:'กอ... ลอ... เอือ... เกลือ'},
-  {th:'มะเขือ',en:'eggplant',zh:'茄子',emo:'🍆',parts:'ม ะ เ ข ื อ',types:'xxvcvv',say:'มอ... อะ... มะ... ขอ... เอือ... เขือ... มะเขือ'},
-  {th:'บัว',en:'lotus',zh:'蓮花',emo:'🪷',parts:'บ ั ว',types:'cvv',say:'บอ... อัว... บัว'},
+  {th:'เกลือ',img:'assets/spelling/3-3.webp',en:'salt',zh:'鹽',emo:'🧂',parts:'เ ก ล ื อ',types:'vccvv',say:'กอ... ลอ... เอือ... เกลือ'},
+  {th:'มะเขือ',img:'assets/spelling/3-4.webp',en:'eggplant',zh:'茄子',emo:'🍆',parts:'ม ะ เ ข ื อ',types:'xxvcvv',say:'มอ... อะ... มะ... ขอ... เอือ... เขือ... มะเขือ'},
+  {th:'บัว',img:'assets/spelling/3-5.webp',en:'lotus',zh:'蓮花',emo:'🪷',parts:'บ ั ว',types:'cvv',say:'บอ... อัว... บัว'},
   {th:'วัว',en:'cow',zh:'牛',emo:'🐄',img:'assets/vocab/37-1.webp',parts:'ว ั ว',types:'cvv',say:'วอ... อัว... วัว'},
-  {th:'ตัว',en:'body (also: the word for counting animals)',zh:'身體（也是動物的量詞「隻」）',emo:'🧍',parts:'ต ั ว',types:'cvv',say:'ตอ... อัว... ตัว'},
-  {th:'หัว',en:'head',zh:'頭',emo:'👦',parts:'ห ั ว',types:'cvv',say:'หอ... อัว... หัว'},
-  {th:'มัว',en:'blurry, foggy',zh:'模糊、霧濛濛',emo:'🌫️',parts:'ม ั ว',types:'cvv',say:'มอ... อัว... มัว'},
-  {th:'พวก',en:'group (พวกเรา = we)',zh:'一群、們（พวกเรา＝我們）',emo:'👫',parts:'พ ว ก',types:'cvf',say:'พอ... อัว... กอ... พวก'}],
+  {th:'ตัว',img:'assets/spelling/3-7.webp',en:'body (also: the word for counting animals)',zh:'身體（也是動物的量詞「隻」）',emo:'🧍',parts:'ต ั ว',types:'cvv',say:'ตอ... อัว... ตัว'},
+  {th:'หัว',img:'assets/spelling/3-8.webp',en:'head',zh:'頭',emo:'👦',parts:'ห ั ว',types:'cvv',say:'หอ... อัว... หัว'},
+  {th:'มัว',img:'assets/spelling/3-9.webp',en:'blurry, foggy',zh:'模糊、霧濛濛',emo:'🌫️',parts:'ม ั ว',types:'cvv',say:'มอ... อัว... มัว'},
+  {th:'พวก',img:'assets/spelling/3-10.webp',en:'group (พวกเรา = we)',zh:'一群、們（พวกเรา＝我們）',emo:'👫',parts:'พ ว ก',types:'cvf',say:'พอ... อัว... กอ... พวก'}],
  // Each family shows its vowel frame with one empty place; a tile fills it and the word appears. drop: the piece that leaves once the
  // place is filled (the hat ◌ั when an ending letter arrives). front: a syllable that joins in front afterwards.
  families:[
@@ -31,7 +31,7 @@ const spellingSets=[{
   {key:'uak',vowel:'◌ว◌',sound:'อัว',name:['The hat flies away','小帽子飛走了'],
    rule:['When a letter comes at the end, the hat ◌ั flies away: พ + ◌ัว + ก = พวก.','後面有收尾的字母時，小帽子 ◌ั 就會飛走：พ + ◌ัว + ก = พวก。'],
    frame:[['','c'],['ั','v'],['ว','v'],['ก','f']],drop:1,
-   members:[{tile:'พ',word:10},{tile:'บ',bonus:{th:'บวก',en:'plus',zh:'加',emo:'➕',say:'บอ... อัว... กอ... บวก'},note:['The same trick: บัว + ก = บวก (plus). Not on the test, just for fun!','一樣的魔法：บัว + ก = บวก（加）。不考，只是好玩！']}]}],
+   members:[{tile:'พ',word:10},{tile:'บ',bonus:{th:'บวก',img:'assets/spelling/3-b1.webp',en:'plus',zh:'加',emo:'➕',say:'บอ... อัว... กอ... บวก'},note:['The same trick: บัว + ก = บวก (plus). Not on the test, just for fun!','一樣的魔法：บัว + ก = บวก（加）。不考，只是好玩！']}]}],
  // Look-alike pieces offered next to the right ones, so the child has to know the pattern rather than just use every tile.
  decoys:{uea:['ี','ึ','แ'],ua:['ิ','อ','ื'],uak:['ั','อ']}
 }];

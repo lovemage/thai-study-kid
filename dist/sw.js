@@ -29,7 +29,7 @@ self.addEventListener('fetch',event=>{
   const cache=await caches.open(VERSION),hit=await cache.match(req,{ignoreSearch:true});if(hit)return hit;
   const response=await fetch(req);
   // Word-card illustrations are kept once seen, so a finished letter's cards also work offline.
-  if(response.ok&&(SHELL.some(path=>new URL(path,self.location).pathname===url.pathname)||/^\/assets\/(vocab|letters)\//.test(url.pathname)))await cache.put(req,response.clone());
+  if(response.ok&&(SHELL.some(path=>new URL(path,self.location).pathname===url.pathname)||/^\/assets\/(vocab|letters|spelling)\//.test(url.pathname)))await cache.put(req,response.clone());
   return response;
  })());
 });
