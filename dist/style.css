@@ -531,9 +531,9 @@ dialog h3{color:var(--ink)}dialog p{color:var(--ink-soft)}
 .piece,.slot-box,.say-strip .tile,.mini-word,.huge-letter,.picture-name,.letter-name span,.word-th{transition:transform .18s ease-out,box-shadow .18s ease-out,background-color .18s}
 .piece.say-on,.slot-box.say-on,.say-strip .tile.say-on,.mini-word.say-on{transform:translateY(-8px) scale(1.12);box-shadow:var(--shadow-tile),0 0 0 6px #ffd75e;opacity:1;position:relative;z-index:1}
 .huge-letter.say-on{display:inline-block;transform:scale(1.1);filter:drop-shadow(0 0 14px rgba(255,205,70,.95))}
-.picture-name,.letter-name span,.word-th,.build-word,.write-word{border-radius:14px}
-.picture-name.say-on,.letter-name span.say-on,.word-th.say-on,.build-word.say-on,.write-word.say-on{display:inline-block;background:#ffe27a;box-shadow:0 0 0 7px #ffe27a,0 6px 14px 6px rgba(230,170,40,.35);transform:scale(1.12)}
+.picture-name,.letter-name span,.word-th,.build-word span,.write-word{border-radius:14px}
+.picture-name.say-on,.letter-name span.say-on,.word-th.say-on,.build-word span.say-on,.write-word.say-on{display:inline-block;background:#ffe27a;box-shadow:0 0 0 7px #ffe27a,0 6px 14px 6px rgba(230,170,40,.35);transform:scale(1.12)}
 .word-th.say-on b{display:inline-block;animation:say-letter .5s ease-out}
 @keyframes say-letter{40%{transform:scale(1.25) translateY(-4px)}}
 .say-strip{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}.say-strip .tile{width:44px;height:50px;font-size:28px;border-width:3px;border-radius:14px;padding:0}
-@media(prefers-reduced-motion:reduce){.piece.say-on,.slot-box.say-on,.say-strip .tile.say-on,.mini-word.say-on,.huge-letter.say-on,.picture-name.say-on,.letter-name span.say-on,.word-th.say-on,.build-word.say-on,.write-word.say-on{transform:none}.word-th.say-on b{animation:none}}
+@media(prefers-reduced-motion:reduce){.piece.say-on,.slot-box.say-on,.say-strip .tile.say-on,.mini-word.say-on,.huge-letter.say-on,.picture-name.say-on,.letter-name span.say-on,.word-th.say-on,.build-word span.say-on,.write-word.say-on{transform:none}.word-th.say-on b{animation:none}}
