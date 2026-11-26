@@ -8,12 +8,12 @@ const browserLang=()=>[...(globalThis.navigator?.languages||[])].some(l=>/^zh/i.
 let state={lang:langChosen?(saved.lang==='zh'?'zh':'en'):browserLang(),id:letters.some(l=>l.id===saved.id)?saved.id:1,chapter:Math.max(0,Math.min(chapters.length-1,Number(saved.chapter)||0)),tab:'learn',stage:'trace',screen:'login',explorer:false};
 // Coming back opens the island map for a remembered member, the sign-in page for everyone else. owner: the signed-in member whose progress this browser holds; member: their name and picture for the header.
 let owner=typeof saved.owner==='string'?saved.owner:'',member=saved.member&&typeof saved.member.id==='string'?saved.member:null;
-if(member)state.screen='home';
+if(member)state.screen='hub';
 // A static host (GitHub Pages) has no sign-in server: everyone plays as a guest and progress stays in this browser.
 // On this computer, ?static on localhost previews the same mode.
 const host=typeof location!=='undefined'?location:{hostname:'',search:''};
 const staticHost=/\.github\.io$/.test(host.hostname)||/^(localhost|127\.0\.0\.1)$/.test(host.hostname)&&/[?&]static\b/.test(host.search);
-if(staticHost){member={id:'guest',name:'',guest:true};owner='guest';state.screen='home'}
+if(staticHost){member={id:'guest',name:'',guest:true};owner='guest';state.screen='hub'}
 let revealedLetter=null;
 // This week's school words (spelling.js, spell-app.js): what each word set has been practised, saved with the progress.
 let spellingDone=saved.spelling&&typeof saved.spelling==='object'?saved.spelling:{};
@@ -48,8 +48,9 @@ function introThen(id,next){const screen=state.screen,tab=state.tab,letter=state
  document.addEventListener?.('teacher-voice-state',watch);wait=setTimeout(go,6000);
  TeacherVoice.play(id,null,null,1,go).then(ok=>{if(!ok)go()})}
 // The map's prompt waits while an island is waking up (that animation has its own voice).
+function goHub(){stopSound();state.screen='hub';render()}
 function goMap(){stopSound();state.screen='home';render();if(!$('.island.reviving'))introThen('intro-map')}
-function pagePrompt(){if(state.screen==='words')return spellPrompt();if(state.screen==='home')return 'intro-map';if(state.screen==='library')return 'intro-library';if(state.screen==='complete')return 'island-done';
+function pagePrompt(){if(state.screen==='words')return spellPrompt();if(state.screen==='hub'||state.screen==='home')return 'intro-map';if(state.screen==='library')return 'intro-library';if(state.screen==='complete')return 'island-done';
  if(state.tab==='learn')return `explain-${state.id}`;if(state.tab==='write')return 'hint-write';if(quiz?.words)return wordsDone()?'words-done':'intro-words';return 'hint-play'}
 function startPlay(){const q=quiz;if(!q)return;clearTimeout(q.fallback);q.fallback=null;introThen('hint-play',()=>{if(quiz===q&&!q.revealed)playQuizPrompt()})}
 function goLetter(id,explorer=false){stopSound();revealedLetter=null;state.id=id;state.explorer=explorer;state.screen='lesson';state.tab='learn';state.stage='trace';quiz=null;demoTime=0;demoPlaying=true;persist();render();introThen(`explain-${id}`,()=>playLetter({currentTarget:$('#listen')}))}
@@ -61,7 +62,7 @@ function render(){window.SpeechPractice?.cancel();stopSound();padObserver?.disco
  if(state.screen==='login'||!member){state.screen='login';$('#app').innerHTML=`<main class="login-main">${loginHTML()}</main>`;mountLogin();return}
  deviceTip();
  const lesson=state.screen==='lesson',step=['learn','write','play'].indexOf(state.tab);
- $('#app').innerHTML=`<header><div class="header-left"><button class="home-button" id="home" aria-label="${t('Map: choose an island','選擇小島')}"><span aria-hidden="true">🗺️</span> ${t('Map','選擇小島')}</button>${typeof spellHTML==='function'?`<button class="home-button week-button${state.screen==='words'?' here-now':''}" id="week" aria-label="${t('This week’s words from school','學校本週單字')}"><span aria-hidden="true">📒</span> ${t('This week’s words','本週單字')}</button>`:''}</div><div class="brand">${sprout}<strong>thai sprout<span>.</span></strong></div><div class="header-actions">${accountHTML()}<button id="parents" class="parents-button">${t('Grown-ups','家長')}</button></div></header><main>${lesson?`<div class="lesson-top"><span>${state.explorer?t('Letter explorer','字母探索'):t(`${C().name} · Letter ${C().ids.indexOf(state.id)+1} of 4`,`${C().zh}・第 ${C().ids.indexOf(state.id)+1} 個字母`)}</span><div class="step-dots" aria-label="${t('Step','步驟')} ${step+1} / 3">${[0,1,2].map(i=>`<i class="${i<=step?'filled':''}"></i>`).join('')}</div></div><section class="lesson-card"><div class="step-title"><span class="number">${step+1}</span><h1>${state.tab==='learn'?t('Listen & say','聽一聽，說一說'):state.tab==='write'?t('Let’s write','來寫字吧'):t('Find my friend','找找我的朋友')}</h1></div><div class="coach" role="status"><span class="coach-face">${sprout}</span><p id="hint-text">${defaultHint()}</p><button id="hint" class="hint-button" aria-label="${t('Hint','提示')}"><span aria-hidden="true">💡</span>${t('Hint','提示')}</button></div>${state.tab==='learn'?learnHTML():state.tab==='write'?writeHTML():quizHTML()}<div class="bottom-bar"><button class="back" id="back">← ${previousLetter()?t('Previous letter','上一個字母'):t('Map','選擇小島')}</button><button class="next" id="next">${state.tab==='play'?t('Next letter','下一個字母'):t('Next','下一步')} →</button></div></section>`:state.screen==='home'?homeHTML():state.screen==='library'?libraryHTML():state.screen==='words'&&typeof spellHTML==='function'?spellHTML():completeHTML()}</main>`;
+ $('#app').innerHTML=`<header><div class="header-left"><button class="home-button${state.screen==='hub'?' here-now':''}" id="hub" aria-label="${t('Home: sprout garden','首頁：小豆芽花園')}"><span aria-hidden="true">🌱</span> ${t('Home','首頁')}</button><button class="home-button${['home','lesson','complete','library'].includes(state.screen)?' here-now':''}" id="home" aria-label="${t('Islands: choose an island','小島字母冒險')}"><span aria-hidden="true">🗺️</span> ${t('Islands','小島冒險')}</button>${typeof spellHTML==='function'?`<button class="home-button week-button${state.screen==='words'?' here-now':''}" id="week" aria-label="${t('This week’s words from school','學校本週單字')}"><span aria-hidden="true">📒</span> ${t('This week’s words','本週單字')}</button>`:''}</div><div class="brand">${sprout}<strong>thai sprout<span>.</span></strong></div><div class="header-actions">${accountHTML()}<button id="parents" class="parents-button">${t('Grown-ups','家長')}</button></div></header><main>${lesson?`<div class="lesson-top"><span>${state.explorer?t('Letter explorer','字母探索'):t(`${C().name} · Letter ${C().ids.indexOf(state.id)+1} of 4`,`${C().zh}・第 ${C().ids.indexOf(state.id)+1} 個字母`)}</span><div class="step-dots" aria-label="${t('Step','步驟')} ${step+1} / 3">${[0,1,2].map(i=>`<i class="${i<=step?'filled':''}"></i>`).join('')}</div></div><section class="lesson-card"><div class="step-title"><span class="number">${step+1}</span><h1>${state.tab==='learn'?t('Listen & say','聽一聽，說一說'):state.tab==='write'?t('Let’s write','來寫字吧'):t('Find my friend','找找我的朋友')}</h1></div><div class="coach" role="status"><span class="coach-face">${sprout}</span><p id="hint-text">${defaultHint()}</p><button id="hint" class="hint-button" aria-label="${t('Hint','提示')}"><span aria-hidden="true">💡</span>${t('Hint','提示')}</button></div>${state.tab==='learn'?learnHTML():state.tab==='write'?writeHTML():quizHTML()}<div class="bottom-bar"><button class="back" id="back">← ${previousLetter()?t('Previous letter','上一個字母'):t('Map','選擇小島')}</button><button class="next" id="next">${state.tab==='play'?t('Next letter','下一個字母'):t('Next','下一步')} →</button></div></section>`:state.screen==='hub'?hubHTML():state.screen==='home'?homeHTML():state.screen==='library'?libraryHTML():state.screen==='words'&&typeof spellHTML==='function'?spellHTML():completeHTML()}</main>`;
  bind();if(state.screen==='home')reviveIslands();if(lesson&&state.tab==='write'){setupPad();loadDemo()}if(lesson&&state.tab==='play'){if(quiz?.words){bindWords();refreshWords()}else bindQuiz()}if(lesson)prefetchVoices();if(lesson&&state.tab==='learn')window.SpeechPractice?.mount(L());if(state.screen==='words')mountSpell();
 }
 function learnHTML(){let l=L(),open=revealedLetter===state.id;return `<div class="learn-area"><button class="picture-card" id="word" aria-label="${t('Hear the Thai word','聽泰語詞彙')}">${letterPic(l)}<span class="picture-name" lang="th" data-say="letter-${l.id}:1 word-${l.id}:*">${l.word}</span><span class="translation">${l.en}${state.lang==='zh'?' · '+l.zh:''}</span></button><div class="letter-card"><button id="letter-reveal" class="flip-scene ${open?'revealed':''}" data-letter="${l.id}" aria-label="${open?t('Hear this letter again','再聽一次字母'):t('Listen and reveal the letter','聽聲音，翻開字母卡')}"><span class="flip-lift"><span class="flip-inner"><span class="card-face card-cover" aria-hidden="true"><span class="card-stitch"></span><span class="cover-sprout">${sprout}</span><span class="mystery-mark">?</span><span class="cover-sound"><svg viewBox="0 0 48 32"><path d="M8 12h7l9-7v22l-9-7H8Z" fill="currentColor"/><path class="sound-wave" d="M30 10q6 6 0 12m6-18q12 12 0 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></span><span class="card-wait"><i></i><i></i><i></i></span></span><span class="card-face card-letter" aria-hidden="${!open}"><span class="letter-sun" aria-hidden="true">✦</span><span class="huge-letter" lang="th" data-say="letter-${l.id}:0">${l.char}</span><span class="letter-name" lang="th"><span data-say="letter-${l.id}:0">${l.char}</span> <span data-say="letter-${l.id}:1">${l.word}</span></span></span></span></span><span class="reveal-spark spark-one" aria-hidden="true">✦</span><span class="reveal-spark spark-two" aria-hidden="true">✧</span><span class="reveal-spark spark-three" aria-hidden="true">✦</span></button><button class="listen" id="listen">♫ <span>${t('Listen','聽一聽')}</span></button></div></div><p class="tiny-note">${t('Teacher voice uses AI. Tap a picture to hear its word.','老師語音由 AI 產生。點圖片可以聽詞彙。')}</p>`}
@@ -125,8 +126,92 @@ const chapterDone=i=>chapters[i].ids.every(done),unlocked=i=>i===0||chapterDone(
 // Map units: x in tenths of a column (CSS --col), y in % of the map height. The route joins the islands' beaches, a little below centre.
 const islandX=i=>10*i+7,islandY=i=>i%2?68:37;
 function mapPath(){return chapters.slice(1).map((c,k)=>{const ax=islandX(k),ay=islandY(k)+5,bx=islandX(k+1),by=islandY(k+1)+5,mx=(ax+bx)/2;return `<path class="${chapterDone(k)?'done':''}" d="M${ax} ${ay}C${mx} ${ay} ${mx} ${by} ${bx} ${by}"/>`}).join('')}
+function hubStats(){
+ const lettersDone=letters.filter(l=>done(l.id)).length,islandsAwake=chapters.filter((_,i)=>chapterDone(i)).length;
+ const curIdx=chapters.findIndex((_,i)=>unlocked(i)&&!chapterDone(i)),chap=chapters[curIdx>=0?curIdx:chapters.length-1];
+ let wk={has:false,total:10,stickers:0,wrote:0,best:undefined,tricky:0,title:''};
+ if(typeof currentSpelling==='function'){const s=currentSpelling(),r=(typeof spellRec==='function'?spellRec():spellingDone[s.id])||{};
+  const c=r.c||[],b=r.b||[],w=r.w||[],m=r.m||[];
+  const stickers=s.words.filter((_,i)=>c.includes(i+1)||b.includes(i+1)||w.includes(i+1)).length;
+  wk={has:true,total:s.words.length,stickers,wrote:w.length,best:r.best,tricky:m.length,title:`${s.th} · ${t(s.en,s.zh)}`}}
+ const pts=lettersDone*3+islandsAwake*6+wk.stickers*5+wk.wrote*3+(wk.best||0)*2;
+ const fruits=Math.min(6,Math.floor(pts/14)),pct=Math.min(100,Math.max(14,Math.round(pts/1.4)));
+ const stage=pts>=110?t('Lv.5 · Golden Bloom Tree 🌸','Lv.5・開花滿分小樹 🌸'):pts>=65?t('Lv.4 · Flower Bud Sprout 🌷','Lv.4・結出花苞囉 🌷'):pts>=30?t('Lv.3 · Lush Green Sprout 🍃','Lv.3・長出茂盛綠葉 🍃'):pts>=10?t('Lv.2 · Happy Little Shoot 🌿','Lv.2・元氣嫩芽冒出頭 🌿'):t('Lv.1 · Waking Little Seed 🌱','Lv.1・小種子甦醒發芽 🌱');
+ return {lettersDone,islandsAwake,chap,wk,pts,fruits,pct,stage}}
+function seedGardenSVG(st){
+ const spots=[[92,138],[188,136],[82,102],[198,100],[108,74],[174,74]];
+ const berries=spots.map(([x,y],i)=>i<st.fruits?`<g class="seed-berry" style="animation-delay:${(5.5+i*.16).toFixed(2)}s"><circle cx="${x}" cy="${y}" r="7.5" fill="#ffd24d" stroke="#fff" stroke-width="2.5"/><circle cx="${x-2}" cy="${y-2}" r="2.2" fill="#fff9d6"/></g>`:'').join('');
+ return `<svg class="seed-svg" viewBox="0 0 280 236" aria-hidden="true">
+  <defs><linearGradient id="sky-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#dff4fb"/><stop offset="72%" stop-color="#f7f9e8"/><stop offset="100%" stop-color="#f3ead2"/></linearGradient>
+   <linearGradient id="soil-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#bf8f63"/><stop offset="100%" stop-color="#8f623d"/></linearGradient></defs>
+  <rect width="280" height="236" rx="28" fill="url(#sky-g)"/>
+  <g class="seed-sun" transform="translate(232 42)"><g class="seed-rays">${Array.from({length:8},(_,i)=>`<line x1="0" y1="-26" x2="0" y2="-33" stroke="#ffd257" stroke-width="3.5" stroke-linecap="round" transform="rotate(${i*45})"/>`).join('')}</g><circle r="19" fill="#ffe074" stroke="#fff" stroke-width="3.5"/></g>
+  <g class="seed-cloud"><path d="M36 52a12 12 0 0 1 11-12 15 15 0 0 1 28-3 11 11 0 0 1 9 18H38a8 8 0 0 1-2-3Z" fill="#fff" opacity=".92"/></g>
+  <g class="seed-drops"><path class="sdrop d1" d="M128 34c4 7 6 10 6 13a6 6 0 1 1-12 0c0-3 2-6 6-13Z" fill="#6bc4e8"/><path class="sdrop d2" d="M144 22c4 7 6 10 6 13a6 6 0 1 1-12 0c0-3 2-6 6-13Z" fill="#52b5df"/><path class="sdrop d3" d="M158 38c3.5 6 5 9 5 11.5a5 5 0 1 1-10 0c0-2.5 1.5-5.5 5-11.5Z" fill="#7fd0ef"/></g>
+  <ellipse class="soil-Splash" cx="140" cy="186" rx="26" ry="6" fill="none" stroke="#8fd4f0" stroke-width="3"/>
+  <path d="M-8 202Q70 168 140 176T288 200L288 242L-8 242Z" fill="#d9b991" opacity=".55"/>
+  <path d="M-8 210Q80 174 140 180T288 208L288 242L-8 242Z" fill="url(#soil-g)"/>
+  <g class="seed-roots" fill="none" stroke="#f3dec0" stroke-width="3" stroke-linecap="round"><path d="M140 190q-6 14-20 22"/><path d="M140 192q3 16 16 26"/><path d="M135 201q-10 4-16 12"/></g>
+  <g class="seed-shell"><ellipse cx="140" cy="184" rx="16" ry="11.5" fill="#d79642" stroke="#fff" stroke-width="3"/><ellipse cx="135" cy="180" rx="6" ry="3" fill="#f7d697" transform="rotate(-15 135 180)"/><path class="seed-crack" d="M140 173l-3 6 5 4-2 6" fill="none" stroke="#7a4c18" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></g>
+  <g class="seed-plant" filter="url(#sticker-sm)">
+   <path class="seed-stem" d="M140 184Q136 146 140 96" fill="none" stroke="#6fa04c" stroke-width="7.5" stroke-linecap="round"/>
+   <g class="seed-leaf lf-b1"><path d="M139 156C118 146 102 152 98 164c12 8 28 5 41-8Z" fill="#a8d479" stroke="#6fa04c" stroke-width="2"/></g>
+   <g class="seed-leaf lf-b2"><path d="M141 154C162 144 178 150 182 162c-12 8-28 5-41-8Z" fill="#90c463" stroke="#6fa04c" stroke-width="2"/></g>
+   <g class="seed-leaf lf-t1"><path d="M139 126C112 108 88 112 83 128c15 12 37 10 56-2Z" fill="#9ed06e" stroke="#639342" stroke-width="2.2"/><path d="M135 125q-20-4-38 2" fill="none" stroke="#639342" stroke-width="1.8" stroke-linecap="round"/></g>
+   <g class="seed-leaf lf-t2"><path d="M141 124C168 106 192 110 197 126c-15 12-37 10-56-2Z" fill="#82b958" stroke="#639342" stroke-width="2.2"/><path d="M145 123q20-4 38 2" fill="none" stroke="#639342" stroke-width="1.8" stroke-linecap="round"/></g>
+   <g class="seed-head">
+    <path d="M112 96c0-15 12-23 28-23s28 8 28 23-12 21-28 21-28-6-28-21Z" fill="#f5cf74"/>
+    <path d="M117 104c5 8 13 11 23 11s18-3 23-11c-5 5-13 8-23 8s-18-3-23-8Z" fill="#e2ad52"/>
+    <ellipse cx="128" cy="82" rx="7.5" ry="3.5" fill="#fff0be" transform="rotate(-18 128 82)"/>
+    <g class="seed-eyes"><circle cx="131" cy="95" r="3" fill="#4b3a2c"/><circle cx="149" cy="95" r="3" fill="#4b3a2c"/></g>
+    <path d="M136 101q4 4 8 0" fill="none" stroke="#4b3a2c" stroke-width="2.2" stroke-linecap="round"/>
+    <ellipse cx="123" cy="100" rx="4.5" ry="2.6" fill="#f39797" opacity=".7"/><ellipse cx="157" cy="100" rx="4.5" ry="2.6" fill="#f39797" opacity=".7"/>
+   </g>
+   <g class="seed-bloom"><path d="M140 73V58" stroke="#6fa04c" stroke-width="4.5" stroke-linecap="round"/>
+    <g transform="translate(140 50)">${[0,60,120,180,240,300].map(a=>`<ellipse cx="0" cy="-11" rx="6.5" ry="10" fill="${a%120?'#ffb4c4':'#ff9bb2'}" transform="rotate(${a})"/>`).join('')}<circle r="7.5" fill="#ffd859"/></g></g>
+   ${berries}
+  </g>
+  <g class="seed-sparks"><text x="84" y="64" class="sspark s1">✦</text><text x="192" y="58" class="sspark s2">✧</text><text x="104" y="42" class="sspark s3">✦</text></g>
+ </svg>`}
+function waterSeed(){
+ const stage=$('#seed-stage');if(!stage)return;
+ stage.classList.remove('growing');void stage.offsetWidth;stage.classList.add('growing');
+ const AC=globalThis.window?.AudioContext||globalThis.window?.webkitAudioContext;if(!AC)return;
+ try{const ctx=new AC();ctx.resume().catch(()=>{});const now=ctx.currentTime;
+  [392,523.25,659.25,783.99,1046.5].forEach((f,i)=>{const o=ctx.createOscillator(),g=ctx.createGain(),at=now+i*.09;o.type='sine';o.frequency.value=f;
+   g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(.14,at+.02);g.gain.exponentialRampToValueAtTime(.001,at+.32);o.connect(g).connect(ctx.destination);o.start(at);o.stop(at+.36)});
+  setTimeout(()=>ctx.close().catch(()=>{}),1200)}catch{}}
+function hubHTML(){const st=hubStats(),who=member&&!member.guest&&member.name?member.name.split(' ')[0]:'';
+ return `<section class="hub-sheet"><div class="hub-grid">
+  <div class="seed-panel"><div class="seed-head-bar"><span class="seed-badge">${st.stage}</span><button class="water-btn" id="water-seed">💧 ${t('Water & watch grow','澆澆水再看一次')}</button></div>
+   <div class="seed-stage growing" id="seed-stage" role="button" tabindex="0" aria-label="${t('Tap to water the seed and watch it grow','點一下幫種子澆水，看它慢慢長大')}">${seedGardenSVG(st)}</div>
+   <div class="hub-feedback"><div class="energy-head"><span>🌱 ${t('Growth nourishment (from both games!)','小種子成長養分（兩個遊戲都會餵養它！）')}</span><b>${st.pct}%</b></div>
+    <div class="energy-bar" aria-hidden="true"><i style="width:${st.pct}%"></i></div>
+    <div class="fb-pills">
+     <button class="fb-pill" id="fb-islands">🏝️ <span>${t(`Islands: ${st.islandsAwake}/11 awake · ${st.lettersDone}/44 letters`,`小島回饋：喚醒 ${st.islandsAwake}/11 座・學會 ${st.lettersDone}/44 字母`)}</span></button>
+     ${st.wk.has?`<button class="fb-pill" id="fb-words">📒 <span>${t(`This week: ${st.wk.stickers}/${st.wk.total} stickers · Written ${st.wk.wrote}/${st.wk.total}${st.wk.best!==undefined?` · Best ★${st.wk.best}`:''}`,`本週單字回饋：貼紙 ${st.wk.stickers}/${st.wk.total} 張・默寫 ${st.wk.wrote}/${st.wk.total} 字${st.wk.best!==undefined?`・小考 ★${st.wk.best}`:''}`)}</span></button>`:''}
+    </div></div></div>
+  <div class="hub-right">
+   <div class="hub-welcome"><h1>${who?t(`Hi ${esc(who)}! Choose today’s adventure`, `嗨 ${esc(who)}！今天想玩哪一個？`):t('Choose today’s adventure!','今天想玩哪一個遊戲呢？')}</h1>
+    <p>${t('Every letter and weekly word you learn brings feedback right back here to help your little seed grow!','在小島學字母、或練習本週單字，所有進步都會回到這裡讓小種子越長越大！')}</p></div>
+   <div class="hub-games">
+    <button class="hub-game game-island" id="go-islands"><span class="hg-icon" aria-hidden="true">🗺️</span>
+     <div class="hg-body"><strong>${t('Island Alphabet Adventure','小島字母冒險')}</strong><small>${t(`Next: ${st.chap.name} · ${st.lettersDone} of 44 Thai letters`,`目前進度：${st.chap.zh}・已認識 ${st.lettersDone} / 44 個泰文字母`)}</small></div>
+     <span class="hg-cta">${t('Play Islands','進入小島')} →</span></button>
+    ${st.wk.has?`<button class="hub-game game-words" id="go-words"><span class="hg-icon" aria-hidden="true">📒</span>
+     <div class="hg-body"><strong>${t('This Week’s School Words','本週學校單字闖關')}</strong><small>${st.wk.title} · ${st.wk.tricky?t(`${st.wk.tricky} tricky words waiting!`,`還有 ${st.wk.tricky} 個易錯字等你收服！`):t(`Stickers ${st.wk.stickers}/${st.wk.total} · Ready for Monday!`,`已集 ${st.wk.stickers}/${st.wk.total} 張貼紙・快樂準備禮拜一考試`)}</small></div>
+     <span class="hg-cta">${t('Practise Words','練習單字')} →</span></button>`:''}
+   </div>
+   <div class="hub-news"><div class="news-title">✨ <strong>${t('What’s New','最新更新摘要')}</strong> <span>${t('Made fun & memorable for Monday’s test','讓背單字像玩遊戲一樣快樂好記')}</span></div>
+    <ul class="news-list">
+     <li><span>🎁</span><div><b>${t('Sticker Book & Hats','神秘貼紙收集簿')}</b><small>${t('Collect all 10 word stickers and dress up Sprout with a sun hat & crown!','學會單字就能翻開 10 張可愛貼紙，幫小豆芽戴草帽和皇冠！')}</small></div></li>
+     <li><span>⚡</span><div><b>${t('Sound Catch Game','聽音抓抓樂')}</b><small>${t('Fast flashcard match with combos to link sound, picture and word!','聽發音快手拍卡衝連擊，一分鐘把聲音與字形記進腦海！')}</small></div></li>
+     <li><span>✍️</span><div><b>${t('3-Step Magic Writing','魔法默寫三步闖關')}</b><small>${t('Trace once, fill the missing vowel, then hide & stamp a gold star!','描字暖手 → 補寫母音 → 蓋布簾憑記憶寫，自己蓋好棒印章！')}</small></div></li>
+     <li><span>📝</span><div><b>${t('Real Monday Dictation','星期一真實盲聽考')}</b><small>${t('No picture or length spoilers — arrange tiles or handwrite on blank lines!','不偷看圖片與格數，支援字塊交卷與白紙手寫對答案！')}</small></div></li>
+    </ul></div>
+  </div></div></section>`}
 function homeHTML(){const n=chapters.length,current=chapters.findIndex((c,i)=>unlocked(i)&&!chapterDone(i)),awake=chapters.filter((c,i)=>chapterDone(i)).length;
- return `<section class="map-screen"><h1>${t('Bring the islands back to life!','讓小島一座一座復活吧！')}</h1><p>${t(`Learn four letters to wake up an island. ${awake} of ${n} islands awake.`,`學會四個字母，就能喚醒一座小島。已復活 ${awake} / ${n} 座。`)}</p><div class="map-scroll"><div class="map" style="--cols:${n}">${chapters.map((c,i)=>`<i class="wave" style="left:calc(var(--col) * ${(islandX(i)+5)/10});top:${i%2?16:86}%"></i>`).join('')}<svg class="map-path" viewBox="0 0 ${10*n+4} 100" preserveAspectRatio="none" aria-hidden="true">${mapPath()}</svg>
+ return `<section class="map-screen"><div class="map-top-bar"><button class="back map-hub-btn" id="map-hub">← ${t('Home','回首頁')}</button><div class="map-heading"><h1>${t('Bring the islands back to life!','讓小島一座一座復活吧！')}</h1><p>${t(`Learn four letters to wake up an island. ${awake} of ${n} islands awake.`,`學會四個字母，就能喚醒一座小島。已復活 ${awake} / ${n} 座。`)}</p></div><span></span></div><div class="map-scroll"><div class="map" style="--cols:${n}">${chapters.map((c,i)=>`<i class="wave" style="left:calc(var(--col) * ${(islandX(i)+5)/10});top:${i%2?16:86}%"></i>`).join('')}<svg class="map-path" viewBox="0 0 ${10*n+4} 100" preserveAspectRatio="none" aria-hidden="true">${mapPath()}</svg>
  ${chapters.map((c,i)=>{const k=c.ids.filter(done).length,open=unlocked(i),name=t(c.name,c.zh);return `<button class="island${chapterDone(i)?' alive':''}${open?'':' locked'}${i===current?' current':''}" data-chapter="${i}" style="left:calc(var(--col) * ${islandX(i)/10});top:${islandY(i)}%" aria-label="${name}, ${k} / 4${open?'':' '+t('(locked)','（未解鎖）')}"><span class="island-pic">${islandSVG(i)}${open?'':`<span class="fog" aria-hidden="true">${padlock}</span>`}${i===current?`<span class="here" aria-hidden="true">${sprout}<b>${t('Go!','出發！')}</b></span>`:''}</span><span class="island-name"><small>${i+1}</small>${name}</span><span class="island-stars" aria-hidden="true">${'★'.repeat(k)}${'☆'.repeat(4-k)}</span>${chapterDone(i)?`<span class="enter" aria-hidden="true">▶ ${t('Tap to play','再點一下進去玩')}</span>`:''}</button>`}).join('')}</div></div><p class="swipe-hint">${t('← Swipe to see every island →','← 左右滑動，看看所有小島 →')}</p></section>`}
 // Grey to colour, slow enough to watch (about 7.5s): the rain cloud drifts off, cracks and bare branches fade one by one, a magic ring
 // spreads, colour washes out from the centre over the grey drawing (a coloured copy uncovered by a growing circle), then leaves,
@@ -144,8 +229,8 @@ function playRevive(el){const pic=el.querySelector('.island-pic'),art=pic.queryS
 function reviveIslands(){let reviving=false;chapters.forEach((c,i)=>{if(!chapterDone(i)||revived.includes(c.name))return;revived.push(c.name);persist();const el=$(`.island[data-chapter="${i}"]`);if(!el)return;reviving=true;playRevive(el);
  setTimeout(()=>{if(!el.isConnected)return;TeacherVoice.effect('yay');cheer(el,'yay',t('The island woke up!','小島復活了！'))},REVIVE_CHEER_MS);setTimeout(()=>{if(el.isConnected)TeacherVoice.play('chapter-done')},REVIVE_CHEER_MS+1000)});if(!reviving)$('.island.current')?.scrollIntoView({inline:'center',block:'nearest'})}
 function libraryHTML(){return `<section class="home-card"><h1>${t('All our letter friends','全部字母朋友')}</h1><p>${t('Tap a letter to explore.','點一個字母，開始探索。')}</p><div class="alphabet-grid">${letters.map(l=>`<button data-explore="${l.id}" aria-label="${l.char} ${l.en}">${l.char}<small>${t(l.en,l.zh)}</small></button>`).join('')}</div></section>`}
-function completeHTML(){return `<section class="finish-card"><div class="big-star">★</div><h1>${t('Look at you grow!','看看你進步了多少！')}</h1><p>${t('Four new letter friends. Take a little stretch!','認識四個字母朋友，伸個懶腰吧！')}</p><div class="celebration-letters">${C().ids.map(id=>`<span>${letters[id-1].char}</span>`).join('')}</div><button id="continue" class="next">${t('See my island','去看看我的小島')} →</button></section>`}
-function bind(){const on=(id,fn)=>{let el=$('#'+id);if(el)el.onclick=fn};on('home',goMap);on('parents',parents);on('account',parents);
+function completeHTML(){return `<section class="finish-card"><div class="big-star">★</div><h1>${t('Look at you grow!','看看你進步了多少！')}</h1><p>${t('Four new letter friends. Take a little stretch!','認識四個字母朋友，伸個懶腰吧！')}</p><div class="celebration-letters">${C().ids.map(id=>`<span>${letters[id-1].char}</span>`).join('')}</div><div class="result-actions"><button id="continue" class="next">${t('See my island','去看看我的小島')} →</button><button id="complete-hub" class="back">🌱 ${t('See my seed grow','回首頁看小種子長大')}</button></div></section>`}
+function bind(){const on=(id,fn)=>{let el=$('#'+id);if(el)el.onclick=fn};on('hub',goHub);on('map-hub',goHub);on('complete-hub',goHub);on('go-islands',goMap);on('fb-islands',goMap);on('go-words',()=>goWords('menu'));on('fb-words',()=>goWords('menu'));on('water-seed',waterSeed);on('seed-stage',waterSeed);on('home',goMap);on('parents',parents);on('account',parents);
  on('listen',playLetter);on('letter-reveal',e=>playLetter({currentTarget:$('#listen')}));on('word',e=>TeacherVoice.play(`word-${state.id}`,`assets/letter-${state.id}.mp3`,e.currentTarget));
  on('hint',e=>{if(state.tab==='play'&&!quiz?.revealed&&!quiz?.words){playQuizPrompt();return}TeacherVoice.play(pagePrompt(),null,e.currentTarget);setHint(defaultHint());$('.coach')?.classList.add('hint-glow');if(state.tab==='play'&&quiz?.tries>0)$(`[data-answer="${state.id}"]`)?.classList.add('hint-answer');if(state.tab==='write'){demoTime=0;demoPlaying=true;paintDemo()}setTimeout(()=>$('.coach')?.classList.remove('hint-glow'),1800)});
  on('back',()=>{const prev=previousLetter();if(prev)goLetter(prev,state.explorer);else goMap()});
@@ -187,7 +272,7 @@ function mountLogin(){window.SproutAccount?.mountButton($('#google-login'),state
 // Runs at start and after signing in. The server merges a guest's progress into the account, or hands back the account's own record.
 // Offline with a remembered member, the islands stay open; the cloud copy catches up later.
 async function syncAccount(){if(staticHost)return;const r=await window.SproutAccount?.start(owner,learning());
- if(r?.user){if(r.data||r.replaced)applyLearning({lang:state.lang,...r.data});owner=r.user.id;lastLogin=r.user.id.split(':')[0];member={id:r.user.id,name:r.user.name,email:r.user.email,picture:r.user.picture};if(state.screen==='login')state.screen='home'}
+ if(r?.user){if(r.data||r.replaced)applyLearning({lang:state.lang,...r.data});owner=r.user.id;lastLogin=r.user.id.split(':')[0];member={id:r.user.id,name:r.user.name,email:r.user.email,picture:r.user.picture};if(state.screen==='login')state.screen='hub'}
  else if(r){member=null;state.screen='login'}
  saveLocal();if(state.screen==='lesson')refreshHeader();else render();if($('#help').open)parents()}
 async function signOut(){await window.SproutAccount?.signOut();owner='';member=null;applyLearning({lang:state.lang});saveLocal();$('#help').close();state.screen='login';render();toast(t('Signed out. The islands are safe in your account.','已登出，小島進度保存在帳號裡。'))}

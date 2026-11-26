@@ -59,7 +59,7 @@ function spellIntro(){const v=spell.view,r=spell.round,c=spell.catch;if(v==='res
 function spellLeave(){spellPadObserver?.disconnect();spellPadObserver=null;window.SpeechPractice?.cancel()}
 function spellHTML(){const s=currentSpelling(),v=spell.view;
  const title={menu:t('This week’s words','本週單字'),family:t('Find the pattern','找出規律'),catch:t('Sound catch!','聽音抓抓樂'),build:t('Build the word','拼拼看'),blitz:t('Monster blitz!','易錯小怪獸閃電戰'),test:t('Monday practice test','星期一模擬聽寫'),result:t('Practice test','聽寫結果'),fix:t('Fix it three times','錯字訂正三次'),write:t('Magic writing','魔法默寫三步闖關')}[v];
- return `<section class="spell-card"><div class="spell-top"><button class="back" id="spell-back">← ${v==='menu'?t('Map','選擇小島'):t('All activities','回到單字簿')}</button><div class="spell-title"><h1>${title} <span id="spell-streak" class="combo-pill"${spell.streak<2?' hidden':''}>🔥 ×${spell.streak}</span></h1><small><span lang="th">${s.th}</span> · ${t(s.en,s.zh)}</small></div><div class="coach" role="status"><span class="coach-face">${sprout}</span><p id="spell-hint">${spellHint()}</p><button id="spell-hint-button" class="hint-button" aria-label="${t('Hint','提示')}"><span aria-hidden="true">💡</span>${t('Hint','提示')}</button></div></div><div class="spell-body spell-${v}" id="spell-body">${spellBody()}</div></section>`}
+ return `<section class="spell-card"><div class="spell-top"><button class="back" id="spell-back">← ${v==='menu'?t('Home','回首頁'):t('All activities','回到單字簿')}</button><div class="spell-title"><h1>${title} <span id="spell-streak" class="combo-pill"${spell.streak<2?' hidden':''}>🔥 ×${spell.streak}</span></h1><small><span lang="th">${s.th}</span> · ${t(s.en,s.zh)}</small></div><div class="coach" role="status"><span class="coach-face">${sprout}</span><p id="spell-hint">${spellHint()}</p><button id="spell-hint-button" class="hint-button" aria-label="${t('Hint','提示')}"><span aria-hidden="true">💡</span>${t('Hint','提示')}</button></div></div><div class="spell-body spell-${v}" id="spell-body">${spellBody()}</div></section>`}
 function spellHint(){const v=spell.view;if(v==='menu')return t('Unlock all 10 stickers! Start with Patterns and Sound catch!','收集 10 張可愛貼紙！先玩「找出規律」和「聽音抓抓樂」！');
  if(v==='catch')return spell.catch?.blind?t('Listen carefully and tap the matching Thai word!','仔細聽聲音，拍對那個泰文字卡！'):t('Listen to the teacher and catch the right sticker card!','聽老師念哪個字，快手拍下那張貼紙卡！');
  if(v==='family')return t(...currentSpelling().families[spell.fam].rule);
@@ -244,7 +244,7 @@ function spellResultHTML(){const s=currentSpelling(),L=spell.lastTest||{missed:[
  return `<div class="result-view"><div class="result-stars" aria-hidden="true">${'★'.repeat(Math.max(1,Math.round(L.score/s.words.length*5)))}</div><h2>${perfect?t('10 / 10! Champion Crown ready for Monday! 👑','10 題全對！戴上皇冠，禮拜一考試沒問題！👑'):L.fixed?t('Great fixing! Ready to try the blank test again?','訂正超棒！要再挑戰一次滿分嗎？'):t(`${L.score} of ${s.words.length} right on blank dictation!`,`空白模擬聽寫答對 ${L.score} / ${s.words.length} 題`)}</h2>
  <div class="result-words">${s.words.map((w,i)=>`<span class="result-word${L.missed.includes(i+1)?' miss':''}" lang="th">${w.th}<i aria-hidden="true">${L.missed.includes(i+1)?'↻':'✓'}</i></span>`).join('')}</div>
  ${!perfect&&!L.fixed?`<p class="result-note">${t('At school, each missed word is corrected three times. Let’s lock them into memory now!','學校規定寫錯的字要訂正三次，現在馬上把它們記牢吧！')}</p>`:''}
- <div class="result-actions">${!perfect&&!L.fixed?`<button class="next ready" id="fix-words">${t('Fix each tricky word 3 times','每個錯字訂正 3 次')} →</button>`:''}<button class="back" id="retest">↻ ${t('Take the test again','再考一次')}</button><button class="back" id="to-menu">${t('Sticker Book','回到單字簿')}</button></div></div>`}
+ <div class="result-actions">${!perfect&&!L.fixed?`<button class="next ready" id="fix-words">${t('Fix each tricky word 3 times','每個錯字訂正 3 次')} →</button>`:''}<button class="back" id="retest">↻ ${t('Take the test again','再考一次')}</button><button class="back" id="to-menu">${t('Sticker Book','回到單字簿')}</button><button class="back" id="to-hub">🌱 ${t('Home','回首頁看種子')}</button></div></div>`}
 
 // ---- 5. magic 3-step writing: Step 0 Trace & Say → Step 1 Cloze Fill-in → Step 2 Curtain Memory + Star Stamp!
 function spellClozeMask(w){return spellPieces(w).map(p=>p.type==='c'||p.type==='x'?`<span class="pc-${p.type}">${p.ch}</span>`:`<span class="cloze-q">?</span>`).join('')}
@@ -309,7 +309,7 @@ function spellDrawPad(){const canvas=$('#spell-pad'),W=spell.write;if(!canvas||!
 
 // ---- wiring, after render() draws the screen
 function mountSpell(){const s=currentSpelling(),v=spell.view;
- $('#spell-back').onclick=()=>v==='menu'?goMap():goWords('menu');
+ $('#spell-back').onclick=()=>v==='menu'?(typeof goHub==='function'?goHub():goMap()):goWords('menu');
  $('#spell-hint-button').onclick=e=>{
   if(v==='catch'&&spell.catch){spellCatchAsk();setHint2(spellHint());return}
   spellSay(spellPrompt(),e.currentTarget);setHint2(spellHint());const coach=$('.spell-top .coach');coach?.classList.add('hint-glow');setTimeout(()=>coach?.classList.remove('hint-glow'),1800);
@@ -328,5 +328,5 @@ function mountSpell(){const s=currentSpelling(),v=spell.view;
  if(v==='catch')spellBindCatch();
  if(spellIsBuild(v))spellBindBuild();
  if(v==='result'){const L=spell.lastTest;if(L&&!L.missed.length){TeacherVoice.effect('yay');spellChime('sticker');setTimeout(()=>{if(spell.view!=='result')return;cheer($('.result-stars'),'yay',t('Ready for Monday!','星期一滿分沒問題！'));spellSay('sp-ready')},300)}
-  if($('#fix-words'))$('#fix-words').onclick=()=>goWords('fix',{order:L.missed.flatMap(n=>[n,n,n])});$('#retest').onclick=()=>goWords('test');$('#to-menu').onclick=()=>goWords('menu')}
+  if($('#fix-words'))$('#fix-words').onclick=()=>goWords('fix',{order:L.missed.flatMap(n=>[n,n,n])});$('#retest').onclick=()=>goWords('test');$('#to-menu').onclick=()=>goWords('menu');if($('#to-hub'))$('#to-hub').onclick=()=>typeof goHub==='function'?goHub():goMap()}
  if(v==='write')spellBindWrite()}

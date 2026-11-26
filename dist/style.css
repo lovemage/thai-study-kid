@@ -421,7 +421,7 @@ dialog h3{color:var(--ink)}dialog p{color:var(--ink-soft)}
 
 /* screen specifics: this week's school words (spell-app.js). Pattern colours: letter friend green, vowel coral, ending teal, มะ lilac. */
 .header-left{display:flex;align-items:center;gap:10px}
-.week-button.here-now{background:linear-gradient(var(--honey-light),var(--honey));color:#5a3f12}
+.home-button.here-now,.week-button.here-now{background:linear-gradient(var(--honey-light),var(--honey));color:#5a3f12}
 .spell-card{background:var(--tex-grain),var(--cream);background-size:512px;border:6px solid var(--edge);border-radius:var(--r-sheet);box-shadow:var(--shadow-sheet);padding:14px 24px 16px;display:flex;flex-direction:column;gap:12px;min-height:calc(100dvh - 120px)}
 @media(orientation:landscape) and (min-height:600px){.spell-card{height:calc(100vh - 110px);height:calc(100dvh - 110px);min-height:0}}
 .spell-top{display:grid;grid-template-columns:auto auto minmax(0,1fr);align-items:center;gap:16px}
@@ -629,3 +629,70 @@ dialog h3{color:var(--ink)}dialog p{color:var(--ink-soft)}
 .stamp-seal{position:absolute;right:18px;top:14px;padding:8px 18px;font-size:22px;font-weight:800;color:#8a520c;background:linear-gradient(#fff3b0,#ffd24c);border:4px solid #fff;border-radius:999px;box-shadow:0 5px 0 #d59a2a,0 10px 20px rgba(150,100,20,.25);transform:rotate(-8deg);animation:pop .5s cubic-bezier(.3,1.7,.5,1);pointer-events:none}
 .stamp-btn{background:linear-gradient(#ffe680,#f4b23a)!important}
 @media(max-width:960px){.stk-book{grid-template-columns:1fr}.stk-shelf{grid-template-columns:repeat(5,minmax(0,1fr))}.spell-acts.acts-5{grid-template-columns:repeat(3,minmax(0,1fr))}.catch-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* sprout garden hub home page: growing seed animation, update summary, game chooser & combined feedback */
+.map-top-bar{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;margin-bottom:6px}
+.map-top-bar .map-hub-btn{min-height:48px;padding:6px 16px;font-size:17px}
+.map-heading h1{font-size:26px;font-weight:700;margin:0}.map-heading p{color:var(--muted);font-size:16px;margin:2px 0 0}
+.hub-sheet{background:var(--tex-grain),var(--cream);background-size:512px;border:6px solid var(--edge);border-radius:var(--r-sheet);box-shadow:var(--shadow-sheet);padding:16px 22px;min-height:calc(100dvh - 120px);display:flex;flex-direction:column;justify-content:center}
+@media(orientation:landscape) and (min-height:600px){.hub-sheet{height:calc(100vh - 110px);height:calc(100dvh - 110px);min-height:0}}
+.hub-grid{display:grid;grid-template-columns:minmax(290px,.88fr) minmax(0,1.25fr);gap:20px;height:100%;min-height:0;align-items:stretch}
+.seed-panel{display:flex;flex-direction:column;gap:10px;background:var(--tex-kraft),var(--kraft);background-size:512px;border:5px solid var(--edge);border-radius:30px;box-shadow:var(--shadow-inset),0 4px 0 #ece1c5;padding:12px 14px;min-height:0}
+.seed-head-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.seed-badge{font-size:13.5px;font-weight:800;color:var(--leaf-deep);background:#fff;border:3px solid var(--edge);border-radius:var(--r-pill);padding:3px 12px;box-shadow:var(--shadow-pill)}
+.water-btn{min-height:38px;padding:4px 12px;font-size:13px;font-weight:700;background:linear-gradient(#e6f7ff,#bce6fa);color:#235772;border:3px solid var(--edge);border-radius:var(--r-pill);box-shadow:var(--shadow-pill)}
+.seed-stage{flex:1;min-height:175px;display:grid;place-items:center;background:#fffdf8;border:4px solid var(--edge);border-radius:24px;box-shadow:var(--shadow-tile);overflow:hidden;cursor:pointer;padding:4px}
+.seed-svg{width:100%;height:100%;max-height:240px;display:block}
+.seed-rays{animation:isle-spin 18s linear infinite}.seed-cloud{animation:isle-drift 7s ease-in-out infinite}
+.sspark{font-size:18px;fill:#f5ba36;font-weight:700}
+@media(prefers-reduced-motion:no-preference){
+ .seed-stage.growing .sdrop{opacity:0;animation:seed-drop .95s ease-in forwards}
+ .seed-stage.growing .sdrop.d1{animation-delay:.15s}.seed-stage.growing .sdrop.d2{animation-delay:.38s}.seed-stage.growing .sdrop.d3{animation-delay:.58s}
+ .seed-stage.growing .soil-Splash{opacity:0;transform-box:fill-box;transform-origin:center;animation:soil-ring .9s .85s ease-out forwards}
+ .seed-stage.growing .seed-shell{transform-box:fill-box;transform-origin:center;animation:seed-wiggle 1.9s .75s ease-in-out both}
+ .seed-stage.growing .seed-crack{opacity:0;animation:isle-fade-in .4s 1.35s ease-out forwards}
+ .seed-stage.growing .seed-roots path{stroke-dasharray:48;stroke-dashoffset:48;animation:seed-draw 1.2s 1.45s ease-out forwards}
+ .seed-stage.growing .seed-stem{stroke-dasharray:110;stroke-dashoffset:110;animation:seed-draw 2.1s 1.75s cubic-bezier(.25,.8,.3,1) forwards}
+ .seed-stage.growing .seed-leaf{opacity:0;transform-box:fill-box;animation:leaf-open .75s cubic-bezier(.3,1.55,.5,1) forwards}
+ .seed-stage.growing .lf-b1{transform-origin:right center;animation-delay:2.45s}.seed-stage.growing .lf-b2{transform-origin:left center;animation-delay:2.65s}
+ .seed-stage.growing .lf-t1{transform-origin:right bottom;animation-delay:3.3s}.seed-stage.growing .lf-t2{transform-origin:left bottom;animation-delay:3.5s}
+ .seed-stage.growing .seed-head{opacity:0;transform-box:fill-box;transform-origin:center bottom;animation:leaf-open .85s 4.05s cubic-bezier(.3,1.55,.5,1) forwards}
+ .seed-stage.growing .seed-eyes{transform-box:fill-box;transform-origin:center;animation:seed-blink 4.2s 5.2s ease-in-out infinite}
+ .seed-stage.growing .seed-bloom{opacity:0;transform-box:fill-box;transform-origin:center bottom;animation:leaf-open .9s 4.95s cubic-bezier(.3,1.65,.5,1) forwards}
+ .seed-stage.growing .seed-berry{opacity:0;transform-box:fill-box;transform-origin:center;animation:leaf-open .6s cubic-bezier(.3,1.6,.5,1) forwards}
+ .seed-stage.growing .sspark{opacity:0;transform-box:fill-box;transform-origin:center;animation:seed-twinkle 2.2s 5.4s ease-in-out infinite}
+ .seed-stage.growing .sspark.s2{animation-delay:5.8s}.seed-stage.growing .sspark.s3{animation-delay:6.2s}
+ .seed-stage.growing .seed-plant{transform-box:fill-box;transform-origin:center bottom;animation:seed-sway 4.4s 5.9s ease-in-out infinite}
+}
+@keyframes seed-drop{0%{opacity:0;transform:translateY(-14px) scale(.7)}25%{opacity:1}85%{opacity:1;transform:translateY(128px) scale(1)}100%{opacity:0;transform:translateY(140px) scale(.4)}}
+@keyframes soil-ring{0%{opacity:.95;transform:scale(.25)}100%{opacity:0;transform:scale(1.65)}}
+@keyframes seed-wiggle{0%{transform:scale(1)}18%{transform:rotate(-9deg) scale(1.06)}36%{transform:rotate(9deg) scale(1.08)}54%{transform:rotate(-6deg) scale(1.05)}75%{transform:scale(1)}100%{transform:translateY(4px) scale(.86);opacity:.65}}
+@keyframes seed-draw{to{stroke-dashoffset:0}}
+@keyframes leaf-open{0%{opacity:0;transform:scale(0) translateY(8px)}72%{opacity:1;transform:scale(1.12) translateY(0)}100%{opacity:1;transform:scale(1)}}
+@keyframes seed-blink{0%,92%,100%{transform:scaleY(1)}96%{transform:scaleY(.12)}}
+@keyframes seed-twinkle{0%,100%{opacity:.25;transform:scale(.75)}50%{opacity:1;transform:scale(1.22) rotate(15deg)}}
+@keyframes seed-sway{0%,100%{transform:rotate(0deg)}35%{transform:rotate(-2.2deg)}70%{transform:rotate(2.2deg)}}
+.hub-feedback{display:flex;flex-direction:column;gap:6px;background:#fff;border:3px solid var(--edge);border-radius:20px;padding:8px 12px;box-shadow:var(--shadow-pill)}
+.energy-head{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;font-weight:700;color:var(--ink-soft)}.energy-head b{color:var(--leaf-deep);font-size:14px}
+.energy-bar{height:11px;border-radius:var(--r-pill);background:#efe7d0;overflow:hidden;box-shadow:inset 0 2px 0 rgba(0,0,0,.06)}
+.energy-bar i{display:block;height:100%;border-radius:var(--r-pill);background:linear-gradient(90deg,#9bd06b,#f5c451);transition:width .5s ease-out}
+.fb-pills{display:flex;flex-direction:column;gap:5px}
+.fb-pill{min-height:34px;padding:4px 10px;border-radius:14px;background:var(--kraft);font-size:12.5px;font-weight:700;color:var(--ink);text-align:left;display:flex;align-items:center;gap:6px}
+.hub-right{display:flex;flex-direction:column;gap:12px;min-height:0;justify-content:space-between}
+.hub-welcome h1{margin:0;font-size:clamp(22px,3.4vh,29px);font-weight:800;letter-spacing:-.5px;line-height:1.2}
+.hub-welcome p{margin:3px 0 0;font-size:14.5px;color:var(--ink-soft);font-weight:600}
+.hub-games{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.hub-game{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:8px;padding:14px 16px;border:6px solid var(--edge);border-radius:28px;box-shadow:var(--shadow-tile);text-align:left;background-size:512px;min-height:148px}
+.hub-game.game-island{background:var(--tex-grain),linear-gradient(160deg,#e4f6f9,#d7f0d8)}
+.hub-game.game-words{background:var(--tex-grain),linear-gradient(160deg,#fff5d6,#ffe4dc)}
+.hg-icon{font-size:clamp(34px,5.6vh,46px);line-height:1;filter:var(--outline-pic)}
+.hg-body strong{display:block;font-size:20px;line-height:1.2;text-shadow:var(--outline-text)}
+.hg-body small{display:block;margin-top:4px;font-size:13.5px;font-weight:600;color:var(--ink-soft);line-height:1.35}
+.hg-cta{align-self:flex-end;background:#fff;border:3px solid var(--edge);border-radius:var(--r-pill);padding:4px 14px;font-size:14.5px;font-weight:800;color:var(--ink);box-shadow:var(--shadow-pill)}
+.hub-news{background:var(--tex-grain),#fff;background-size:512px;border:5px solid var(--edge);border-radius:26px;box-shadow:var(--shadow-tile);padding:12px 16px;display:flex;flex-direction:column;gap:8px}
+.news-title{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.news-title strong{font-size:17px}.news-title span{font-size:13px;font-weight:700;color:var(--ink-soft);background:var(--kraft);border-radius:var(--r-pill);padding:2px 10px}
+.news-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}
+.news-list li{display:flex;align-items:flex-start;gap:8px;background:#faf6ea;border-radius:16px;padding:7px 10px}
+.news-list li>span{font-size:22px;line-height:1.1;flex-shrink:0}
+.news-list b{display:block;font-size:14px;line-height:1.25}.news-list small{display:block;font-size:12.5px;color:var(--ink-soft);line-height:1.35;margin-top:1px}
+@media(max-width:920px),(orientation:portrait){.hub-grid,.hub-games,.news-list{grid-template-columns:1fr}.hub-sheet{height:auto}.map-top-bar{grid-template-columns:1fr;justify-items:center}}
+@media(max-width:560px){.header-left{gap:6px}}

@@ -50,11 +50,32 @@ test('every teacher-voice clip ships as a file, so a static host needs no voice 
  assert.deepEqual(missing,[],'run node tools/build-voice-files.mjs');
  assert.match(fs.readFileSync('dist/voice.js','utf8'),/assets\/voice\//);
 });
-test('on GitHub Pages the app opens as a guest on the map; elsewhere sign-in stays',()=>{
+test('on GitHub Pages the app opens as a guest on the sprout garden hub; elsewhere sign-in stays',()=>{
  const run=hostname=>{const ctx={location:{hostname,search:''},window:{},document:{querySelector:()=>null,querySelectorAll:()=>[],addEventListener(){}},localStorage:{getItem:()=>null,setItem(){}},matchMedia:()=>({matches:false}),setTimeout:()=>0,clearTimeout(){},TeacherVoice:{}};
-  vm.createContext(ctx);vm.runInContext(['data.js','vocab.js','islands.js','app.js'].map(f=>fs.readFileSync('dist/'+f,'utf8')).join('\n')+';globalThis.out={screen:state.screen,guest:!!member?.guest,header:accountHTML()}',ctx);return ctx.out};
- assert.deepEqual({...run('lovemage.github.io')},{screen:'home',guest:true,header:''});
- assert.deepEqual({...run('thai-sprout-learning.netlify.app')},{screen:'login',guest:false,header:''});
+  vm.createContext(ctx);vm.runInContext(['data.js','vocab.js','spelling.js','spell-app.js','islands.js','app.js'].map(f=>fs.readFileSync('dist/'+f,'utf8')).join('\n')+';globalThis.out={screen:state.screen,guest:!!member?.guest,header:accountHTML(),hub:hubHTML()}',ctx);return ctx.out};
+ const gh=run('lovemage.github.io');
+ assert.equal(gh.screen,'hub');assert.equal(gh.guest,true);assert.equal(gh.header,'');
+ assert.match(gh.hub,/seed-svg/);assert.match(gh.hub,/go-islands/);assert.match(gh.hub,/go-words/);
+ const nl=run('thai-sprout-learning.netlify.app');
+ assert.equal(nl.screen,'login');assert.equal(nl.guest,false);
+});
+test('both games return to the hub and feed their progress into the growing seed',()=>{
+ const nodes={};const el=()=>({onclick:null,scrollIntoView(){},classList:{add(){},remove(){},toggle(){},contains:()=>false},setAttribute(){}});
+ const ctx={location:{hostname:'lovemage.github.io',search:''},window:{},padObserver:null,document:{documentElement:{lang:'en',classList:{toggle(){}}},querySelector:s=>s==='.island.reviving'?null:(nodes[s]??=el()),querySelectorAll:()=>[],addEventListener(){}},localStorage:{getItem:()=>null,setItem(){}},matchMedia:()=>({matches:false}),setTimeout:()=>0,clearTimeout(){},TeacherVoice:{stop(){},play:()=>Promise.resolve(false),prefetch(){},effect(){}}};
+ nodes['#app']={innerHTML:''};
+ vm.createContext(ctx);vm.runInContext(['data.js','vocab.js','spelling.js','spell-app.js','art.js','islands.js','app.js'].map(f=>fs.readFileSync('dist/'+f,'utf8')).join('\n'),ctx);
+ const run=c=>vm.runInContext(c,ctx);
+ const basePts=run('hubStats().pts');
+ // Progress in both Islands and Weekly Words increases the seed's nourishment and berries.
+ run('progress[1]={wrote:true,quiz:true};progress[2]={wrote:true,quiz:true};spellingDone[3]={c:[1,2,3],b:[1,2],w:[1],best:9}');
+ const grown=run('hubStats()');
+ assert.ok(grown.pts>basePts);assert.ok(grown.fruits>=2);
+ // Entering Weekly Words and tapping Back on the menu returns straight to the Hub.
+ run("goWords('menu')");assert.equal(run('state.screen'),'words');
+ nodes['#spell-back'].onclick();assert.equal(run('state.screen'),'hub');
+ // Entering the Island Map and tapping Home returns straight to the Hub.
+ run('goMap()');assert.equal(run('state.screen'),'home');
+ nodes['#map-hub'].onclick();assert.equal(run('state.screen'),'hub');
 });
 test('spelling-out lights its pieces: one group per spoken part, the last part lights the whole word, and every part has a start time',()=>{
  const {S,spellPieces}=load(),timings=JSON.parse(fs.readFileSync('dist/assets/voice/timings.json','utf8'));
