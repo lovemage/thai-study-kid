@@ -1,5 +1,6 @@
 # Publishes dist/ to GitHub Pages on every push to main (https://lovemage.github.io/thai-study-kid/).
 # The static copy has no sign-in server: it runs as a guest and keeps progress in the browser (staticHost in dist/app.js).
+# Upload and deploy are separate jobs: deploying in the same job right after the upload sometimes found no artifact yet.
 name: GitHub Pages
 on:
   push:
@@ -11,18 +12,22 @@ permissions:
   id-token: write
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
   deploy:
+    needs: build
     runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: dist
       - id: deployment
         uses: actions/deploy-pages@v4
